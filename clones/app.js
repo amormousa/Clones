@@ -553,6 +553,48 @@ function checkEmail(rawEmail) {
   return { valid: true, message: 'Valid email address.' };
 }
 
+function checkPhone(rawPhone) {
+  const cleaned = rawPhone.replace(/[\s\-()]/g, '');
+  if (!cleaned) {
+    return { valid: false, message: 'Mobile number is required.' };
+  }
+  if (!/^\+?\d{10,15}$/.test(cleaned)) {
+    return { valid: false, message: 'Enter a valid mobile number (10–15 digits, e.g. +201012345678).' };
+  }
+  if (/^(\+?(\d)\2{9,})$/.test(cleaned)) {
+    return { valid: false, message: 'Mobile number looks invalid.' };
+  }
+  return { valid: true, normalized: cleaned, message: 'Valid mobile number.' };
+}
+
+function updatePhoneUI() {
+  const input = $('#regPhone');
+  const msgEl = $('#phoneCheckMsg');
+  if (!input || !msgEl) return { valid: false };
+
+  const res = checkPhone(input.value);
+  input.classList.remove('input-valid', 'input-invalid');
+  msgEl.classList.remove('ok', 'err');
+
+  if (!input.value.trim()) {
+    input.classList.add('input-invalid');
+    msgEl.classList.add('err');
+    msgEl.textContent = res.message;
+    return res;
+  }
+
+  if (res.valid) {
+    input.classList.add('input-valid');
+    msgEl.classList.add('ok');
+    msgEl.textContent = `✓ ${res.message}`;
+  } else {
+    input.classList.add('input-invalid');
+    msgEl.classList.add('err');
+    msgEl.textContent = res.message;
+  }
+  return res;
+}
+
 function updateEmailUI() {
   const input = $('#regEmail');
   const msgEl = $('#emailCheckMsg');
@@ -624,14 +666,79 @@ function loadRegistrations() {
 
 $('#refreshRegsBtn')?.addEventListener('click', loadRegistrations);
 
+let pendingRegistration = null;
+
+function generateOtp() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function showOtpStep(regData) {
+  const otp = generateOtp();
+  pendingRegistration = { ...regData, otp };
+  const otpBox = $('#otpVerifyBox');
+  const otpHint = $('#otpHintText');
+  const otpInput = $('#regOtpInput');
+  const otpMsg = $('#otpCheckMsg');
+
+  otpBox.hidden = false;
+  otpInput.value = '';
+  otpMsg.textContent = '';
+  otpMsg.className = 'email-check-msg';
+  otpHint.innerHTML = `Data sent! Enter the 6-digit OTP to verify <strong>${regData.phone}</strong> &amp; <strong>${regData.email}</strong>. (Demo code: <code style="color:#ff8585;">${otp}</code>)`;
+}
+
+$('#resendOtpBtn')?.addEventListener('click', () => {
+  if (!pendingRegistration) return;
+  showOtpStep(pendingRegistration);
+});
+
+$('#verifyOtpBtn')?.addEventListener('click', () => {
+  if (!pendingRegistration) return;
+  const code = $('#regOtpInput').value.trim();
+  const otpMsg = $('#otpCheckMsg');
+  const statusBox = $('#regStatusBox');
+
+  if (!/^\d{6}$/.test(code)) {
+    otpMsg.className = 'email-check-msg err';
+    otpMsg.textContent = 'OTP must be 6 digits.';
+    return;
+  }
+
+  if (code !== pendingRegistration.otp) {
+    otpMsg.className = 'email-check-msg err';
+    otpMsg.textContent = 'Incorrect OTP code. Please check and try again.';
+    return;
+  }
+
+  const existing = getLocalRegistrations();
+  const { cloneId, name, email, phone, city, handle } = pendingRegistration;
+  existing.push({ cloneId, name, email, phone, city, handle, verified: true, createdAt: new Date().toISOString() });
+  localStorage.setItem(LOCAL_REGS_KEY, JSON.stringify(existing));
+
+  otpMsg.className = 'email-check-msg ok';
+  otpMsg.textContent = '✓ OTP verified!';
+  statusBox.hidden = false;
+  statusBox.className = 'form-status-box ok';
+  statusBox.textContent = `Verified & Active! Your Clone ID is ${cloneId}.`;
+
+  pendingRegistration = null;
+  $('#otpVerifyBox').hidden = true;
+  $('#registerForm').reset();
+  $('#regEmail').classList.remove('input-valid', 'input-invalid');
+  $('#regPhone').classList.remove('input-valid', 'input-invalid');
+  $('#emailCheckMsg').textContent = '';
+  $('#phoneCheckMsg').textContent = '';
+  loadRegistrations();
+});
+
 $('#registerForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const statusBox = $('#regStatusBox');
   const submitBtn = $('#regSubmitBtn');
-  const emailCheck = updateEmailUI();
 
   const name = $('#regName').value.trim();
   const email = $('#regEmail').value.trim().toLowerCase();
+  const phone = $('#regPhone').value.trim();
   const city = $('#regCity').value;
   const handle = $('#regHandle').value.trim();
   const message = $('#regNotes').value.trim();
@@ -642,25 +749,15 @@ $('#registerForm')?.addEventListener('submit', async (e) => {
     statusBox.textContent = text;
   };
 
-  if (name.length < 2) {
-    showStatus(false, 'Please enter your name or clone alias (at least 2 characters).');
-    return;
-  }
-  if (!emailCheck.valid) {
-    showStatus(false, emailCheck.message || 'Please enter a valid email address.');
-    return;
-  }
-
   const existing = getLocalRegistrations();
-  if (existing.some((r) => r.email === email)) {
-    showStatus(false, 'This email is already registered on this device.');
-    return;
-  }
-
   const cloneId = `CLONE-${String(existing.length + 1).padStart(3, '0')}`;
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Sending...';
 
+  // 1. Send data FIRST to Formspree
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Sending data...';
+  $('#otpVerifyBox').hidden = true;
+
+  let sentOk = false;
   try {
     const res = await fetch(FORMSPREE_ENDPOINT, {
       method: 'POST',
@@ -671,35 +768,45 @@ $('#registerForm')?.addEventListener('submit', async (e) => {
       body: JSON.stringify({
         formType: 'Clone Pass Registration',
         cloneId,
-        name,
-        email,
+        name: name || '(empty)',
+        email: email || 'no-email@clonesociety.club',
+        phone: phone || '(empty)',
         city,
         handle,
         message: message || `Clone Pass registration from ${city}`
       })
     });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const errMsg = data?.errors?.map((err) => err.message).join(', ') || 'Formspree submission failed.';
-      showStatus(false, errMsg);
-      return;
-    }
-
-    existing.push({ cloneId, name, email, city, handle, createdAt: new Date().toISOString() });
-    localStorage.setItem(LOCAL_REGS_KEY, JSON.stringify(existing));
-
-    showStatus(true, `Registered! Your Clone ID is ${cloneId}. Sent to your Formspree inbox.`);
-    $('#registerForm').reset();
-    $('#regEmail').classList.remove('input-valid', 'input-invalid');
-    $('#emailCheckMsg').textContent = '';
-    loadRegistrations();
+    sentOk = res.ok;
   } catch {
-    showStatus(false, 'Network error while sending to Formspree. Check your internet connection.');
+    sentOk = false;
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Register Clone Pass';
   }
+
+  if (!sentOk) {
+    showStatus(false, 'Could not send data to Formspree. Check your connection and try again.');
+    return;
+  }
+
+  // 2. Run validation AFTER sending data
+  const emailCheck = updateEmailUI();
+  const phoneCheck = updatePhoneUI();
+  const errors = [];
+
+  if (name.length < 2) errors.push('Name must be at least 2 characters');
+  if (!emailCheck.valid) errors.push(emailCheck.message || 'Invalid email');
+  if (!phoneCheck.valid) errors.push(phoneCheck.message || 'Invalid mobile number');
+  if (existing.some((r) => r.email === email)) errors.push('Email is already registered');
+
+  if (errors.length > 0) {
+    showStatus(false, `Data sent to Formspree, but validation failed: ${errors.join(' · ')}`);
+    return;
+  }
+
+  // 3. Passed email & phone validation -> proceed to OTP verification
+  showStatus(true, 'Data sent and email/mobile validated. Complete OTP verification below.');
+  showOtpStep({ cloneId, name, email, phone: phoneCheck.normalized, city, handle });
 });
 
 // Cookie Banner
