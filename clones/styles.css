@@ -1331,6 +1331,13 @@ button {
   color: #ff8585;
 }
 
+.otp-box {
+  background: rgba(239, 35, 35, 0.06);
+  border: 1px dashed var(--border-red);
+  border-radius: 14px;
+  padding: 16px;
+}
+
 .received-data-panel {
   background: var(--bg-card);
   border: 1px solid var(--border);
