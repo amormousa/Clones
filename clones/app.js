@@ -626,7 +626,61 @@ function updateEmailUI() {
   return res;
 }
 
+function updatePasswordUI() {
+  const passInput = $('#regPassword');
+  const confirmInput = $('#regConfirmPassword');
+  const passMsg = $('#passCheckMsg');
+  const confirmMsg = $('#confirmPassCheckMsg');
+  if (!passInput || !confirmInput) return { valid: false };
+
+  const pass = passInput.value;
+  const confirm = confirmInput.value;
+
+  passInput.classList.remove('input-valid', 'input-invalid');
+  confirmInput.classList.remove('input-valid', 'input-invalid');
+  passMsg.className = 'email-check-msg';
+  confirmMsg.className = 'email-check-msg';
+
+  let passOk = pass.length >= 6;
+  if (!pass) {
+    passMsg.textContent = '';
+  } else if (passOk) {
+    passInput.classList.add('input-valid');
+    passMsg.classList.add('ok');
+    passMsg.textContent = '✓ Strong enough';
+  } else {
+    passInput.classList.add('input-invalid');
+    passMsg.classList.add('err');
+    passMsg.textContent = 'Password must be at least 6 characters.';
+  }
+
+  let matchOk = passOk && confirm === pass;
+  if (!confirm) {
+    confirmMsg.textContent = '';
+  } else if (matchOk) {
+    confirmInput.classList.add('input-valid');
+    confirmMsg.classList.add('ok');
+    confirmMsg.textContent = '✓ Passwords match';
+  } else {
+    confirmInput.classList.add('input-invalid');
+    confirmMsg.classList.add('err');
+    confirmMsg.textContent = 'Passwords do not match.';
+  }
+
+  return {
+    valid: passOk && matchOk,
+    message: !passOk
+      ? 'Password must be at least 6 characters'
+      : !matchOk
+      ? 'Passwords do not match'
+      : ''
+  };
+}
+
 $('#regEmail')?.addEventListener('input', updateEmailUI);
+$('#regPhone')?.addEventListener('input', updatePhoneUI);
+$('#regPassword')?.addEventListener('input', updatePasswordUI);
+$('#regConfirmPassword')?.addEventListener('input', updatePasswordUI);
 
 function getLocalRegistrations() {
   try {
@@ -698,6 +752,10 @@ $('#verifyOtpBtn')?.addEventListener('click', () => {
   $('#regPhone').classList.remove('input-valid', 'input-invalid');
   $('#emailCheckMsg').textContent = '';
   $('#phoneCheckMsg').textContent = '';
+  $('#passCheckMsg').textContent = '';
+  $('#confirmPassCheckMsg').textContent = '';
+  $('#regPassword').classList.remove('input-valid', 'input-invalid');
+  $('#regConfirmPassword').classList.remove('input-valid', 'input-invalid');
 });
 
 $('#registerForm')?.addEventListener('submit', async (e) => {
@@ -761,11 +819,13 @@ $('#registerForm')?.addEventListener('submit', async (e) => {
   // 2. Run validation AFTER sending data
   const emailCheck = updateEmailUI();
   const phoneCheck = updatePhoneUI();
+  const passCheck = updatePasswordUI();
   const errors = [];
 
   if (name.length < 2) errors.push('Name must be at least 2 characters');
   if (!emailCheck.valid) errors.push(emailCheck.message || 'Invalid email');
   if (!phoneCheck.valid) errors.push(phoneCheck.message || 'Invalid mobile number');
+  if (!passCheck.valid) errors.push(passCheck.message || 'Invalid password');
   if (existing.some((r) => r.email === email)) errors.push('Email is already registered');
 
   if (errors.length > 0) {
@@ -773,8 +833,8 @@ $('#registerForm')?.addEventListener('submit', async (e) => {
     return;
   }
 
-  // 3. Passed email & phone validation -> proceed to OTP verification
-  showStatus(true, 'Data sent and email/mobile validated. Complete OTP verification below.');
+  // 3. Passed email, phone & password validation -> proceed to OTP verification
+  showStatus(true, 'Data sent and fields validated. Complete OTP verification below.');
   showOtpStep({ cloneId, name, email, phone: phoneCheck.normalized, city, handle });
 });
 
