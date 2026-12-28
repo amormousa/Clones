@@ -127,9 +127,6 @@ function switchView(viewName) {
   if (viewName === 'events') {
     renderFullEvents();
   }
-  if (viewName === 'register') {
-    loadRegistrations();
-  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -639,33 +636,6 @@ function getLocalRegistrations() {
   }
 }
 
-function loadRegistrations() {
-  const listEl = $('#registrationsList');
-  if (!listEl) return;
-  const items = getLocalRegistrations();
-  if (items.length === 0) {
-    listEl.innerHTML = '<p class="muted-empty">No submissions yet in this browser. Submit the form to test.</p>';
-    return;
-  }
-  listEl.innerHTML = items
-    .slice()
-    .reverse()
-    .map(
-      (r) => `
-      <div class="reg-item">
-        <div>
-          <strong>${r.name}</strong>
-          <span>${r.email} &middot; ${r.city}${r.handle ? ` &middot; ${r.handle}` : ''}</span>
-        </div>
-        <span class="reg-badge">${r.cloneId}</span>
-      </div>
-    `
-    )
-    .join('');
-}
-
-$('#refreshRegsBtn')?.addEventListener('click', loadRegistrations);
-
 let pendingRegistration = null;
 
 function generateOtp() {
@@ -728,7 +698,6 @@ $('#verifyOtpBtn')?.addEventListener('click', () => {
   $('#regPhone').classList.remove('input-valid', 'input-invalid');
   $('#emailCheckMsg').textContent = '';
   $('#phoneCheckMsg').textContent = '';
-  loadRegistrations();
 });
 
 $('#registerForm')?.addEventListener('submit', async (e) => {

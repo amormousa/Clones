@@ -424,77 +424,61 @@
         <h1 class="section-heading">REGISTER YOUR CLONE</h1>
         <p class="section-sub">Join the list for secret room coordinates, priority entry, and Clone ID verification.</p>
 
-        <div class="register-layout">
-          <form class="feedback-form register-form" id="registerForm" action="https://formspree.io/f/xeaknkdb" method="POST" novalidate>
+        <form class="feedback-form register-form" id="registerForm" action="https://formspree.io/f/xeaknkdb" method="POST" novalidate>
+          <div class="form-row">
+            <label for="regName">Full Name / Clone Alias</label>
+            <input type="text" id="regName" name="name" placeholder="e.g. Galal / Unit 07" required minlength="2" />
+          </div>
+
+          <div class="form-row-2">
             <div class="form-row">
-              <label for="regName">Full Name / Clone Alias</label>
-              <input type="text" id="regName" name="name" placeholder="e.g. Galal / Unit 07" required minlength="2" />
+              <label for="regEmail">Email Address</label>
+              <input type="email" id="regEmail" name="email" placeholder="you@example.com" required autocomplete="email" />
+              <div class="email-check-msg" id="emailCheckMsg"></div>
             </div>
-
-            <div class="form-row-2">
-              <div class="form-row">
-                <label for="regEmail">Email Address</label>
-                <input type="email" id="regEmail" name="email" placeholder="you@example.com" required autocomplete="email" />
-                <div class="email-check-msg" id="emailCheckMsg"></div>
-              </div>
-              <div class="form-row">
-                <label for="regPhone">Mobile Number</label>
-                <input type="tel" id="regPhone" name="phone" placeholder="+20 1012345678" required autocomplete="tel" />
-                <div class="email-check-msg" id="phoneCheckMsg"></div>
-              </div>
-            </div>
-
-            <div class="form-row-2">
-              <div class="form-row">
-                <label for="regCity">City</label>
-                <select id="regCity" name="city">
-                  <option value="Cairo">Cairo (Egypt)</option>
-                  <option value="Antalya">Antalya (Turkey)</option>
-                  <option value="Ankara">Ankara (Turkey)</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-              <div class="form-row">
-                <label for="regHandle">Instagram (optional)</label>
-                <input type="text" id="regHandle" name="handle" placeholder="@handle" />
-              </div>
-            </div>
-
             <div class="form-row">
-              <label for="regNotes">Message / Favorite Set (optional)</label>
-              <textarea id="regNotes" name="message" rows="3" placeholder="Any note for the Clone Society door list..."></textarea>
-            </div>
-
-            <button type="submit" class="pill-btn-white" id="regSubmitBtn">Register Clone Pass</button>
-            <div class="form-status-box" id="regStatusBox" hidden></div>
-
-            <div class="otp-box" id="otpVerifyBox" hidden>
-              <div class="kicker" style="margin-bottom:6px;"><span class="red-dot"></span><span>OTP VERIFICATION</span></div>
-              <p id="otpHintText" style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;"></p>
-              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                <input type="text" id="regOtpInput" maxlength="6" inputmode="numeric" placeholder="6-digit OTP"
-                  style="flex:1;min-width:140px;background:#080404;border:1px solid var(--border);border-radius:12px;padding:10px 14px;color:#fff;font-family:var(--font-mono);letter-spacing:0.2em;outline:none;" />
-                <button type="button" class="pill-btn-white" id="verifyOtpBtn">Verify OTP</button>
-                <button type="button" class="filter-pill" id="resendOtpBtn">Resend</button>
-              </div>
-              <div class="email-check-msg" id="otpCheckMsg" style="margin-top:8px;"></div>
-            </div>
-          </form>
-
-          <div class="received-data-panel">
-            <div class="received-header">
-              <div>
-                <div class="kicker" style="margin-bottom:4px;"><span class="red-dot"></span><span>FORMSPREE CONNECTED</span></div>
-                <h3>Recent Submissions</h3>
-              </div>
-              <button class="circle-arrow" id="refreshRegsBtn" title="Refresh list">&#8635;</button>
-            </div>
-            <p class="received-hint">Sent directly to <code>formspree.io/f/xeaknkdb</code> (and cached locally below).</p>
-            <div class="registrations-list" id="registrationsList">
-              <p class="muted-empty">No submissions yet in this browser. Submit the form to test.</p>
+              <label for="regPhone">Mobile Number</label>
+              <input type="tel" id="regPhone" name="phone" placeholder="+20 1012345678" required autocomplete="tel" />
+              <div class="email-check-msg" id="phoneCheckMsg"></div>
             </div>
           </div>
-        </div>
+
+          <div class="form-row-2">
+            <div class="form-row">
+              <label for="regCity">City</label>
+              <select id="regCity" name="city">
+                <option value="Cairo">Cairo (Egypt)</option>
+                <option value="Antalya">Antalya (Turkey)</option>
+                <option value="Ankara">Ankara (Turkey)</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="regHandle">Instagram (optional)</label>
+              <input type="text" id="regHandle" name="handle" placeholder="@handle" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="regNotes">Message / Favorite Set (optional)</label>
+            <textarea id="regNotes" name="message" rows="3" placeholder="Any note for the Clone Society door list..."></textarea>
+          </div>
+
+          <button type="submit" class="pill-btn-white" id="regSubmitBtn">Register Clone Pass</button>
+          <div class="form-status-box" id="regStatusBox" hidden></div>
+
+          <div class="otp-box" id="otpVerifyBox" hidden>
+            <div class="kicker" style="margin-bottom:6px;"><span class="red-dot"></span><span>OTP VERIFICATION</span></div>
+            <p id="otpHintText" style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;"></p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <input type="text" id="regOtpInput" maxlength="6" inputmode="numeric" placeholder="6-digit OTP"
+                style="flex:1;min-width:140px;background:#080404;border:1px solid var(--border);border-radius:12px;padding:10px 14px;color:#fff;font-family:var(--font-mono);letter-spacing:0.2em;outline:none;" />
+              <button type="button" class="pill-btn-white" id="verifyOtpBtn">Verify OTP</button>
+              <button type="button" class="filter-pill" id="resendOtpBtn">Resend</button>
+            </div>
+            <div class="email-check-msg" id="otpCheckMsg" style="margin-top:8px;"></div>
+          </div>
+        </form>
       </section>
     </div>
 
@@ -505,77 +489,61 @@
         <h1 class="section-heading">REGISTER YOUR CLONE</h1>
         <p class="section-sub">Join the list for secret room coordinates, priority entry, and Clone ID verification.</p>
 
-        <div class="register-layout">
-          <form class="feedback-form register-form" id="registerForm" action="https://formspree.io/f/xeaknkdb" method="POST" novalidate>
+        <form class="feedback-form register-form" id="registerForm" action="https://formspree.io/f/xeaknkdb" method="POST" novalidate>
+          <div class="form-row">
+            <label for="regName">Full Name / Clone Alias</label>
+            <input type="text" id="regName" name="name" placeholder="e.g. Galal / Unit 07" required minlength="2" />
+          </div>
+
+          <div class="form-row-2">
             <div class="form-row">
-              <label for="regName">Full Name / Clone Alias</label>
-              <input type="text" id="regName" name="name" placeholder="e.g. Galal / Unit 07" required minlength="2" />
+              <label for="regEmail">Email Address</label>
+              <input type="email" id="regEmail" name="email" placeholder="you@example.com" required autocomplete="email" />
+              <div class="email-check-msg" id="emailCheckMsg"></div>
             </div>
-
-            <div class="form-row-2">
-              <div class="form-row">
-                <label for="regEmail">Email Address</label>
-                <input type="email" id="regEmail" name="email" placeholder="you@example.com" required autocomplete="email" />
-                <div class="email-check-msg" id="emailCheckMsg"></div>
-              </div>
-              <div class="form-row">
-                <label for="regPhone">Mobile Number</label>
-                <input type="tel" id="regPhone" name="phone" placeholder="+20 1012345678" required autocomplete="tel" />
-                <div class="email-check-msg" id="phoneCheckMsg"></div>
-              </div>
-            </div>
-
-            <div class="form-row-2">
-              <div class="form-row">
-                <label for="regCity">City</label>
-                <select id="regCity" name="city">
-                  <option value="Cairo">Cairo (Egypt)</option>
-                  <option value="Antalya">Antalya (Turkey)</option>
-                  <option value="Ankara">Ankara (Turkey)</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-              <div class="form-row">
-                <label for="regHandle">Instagram (optional)</label>
-                <input type="text" id="regHandle" name="handle" placeholder="@handle" />
-              </div>
-            </div>
-
             <div class="form-row">
-              <label for="regNotes">Message / Favorite Set (optional)</label>
-              <textarea id="regNotes" name="message" rows="3" placeholder="Any note for the Clone Society door list..."></textarea>
-            </div>
-
-            <button type="submit" class="pill-btn-white" id="regSubmitBtn">Register Clone Pass</button>
-            <div class="form-status-box" id="regStatusBox" hidden></div>
-
-            <div class="otp-box" id="otpVerifyBox" hidden>
-              <div class="kicker" style="margin-bottom:6px;"><span class="red-dot"></span><span>OTP VERIFICATION</span></div>
-              <p id="otpHintText" style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;"></p>
-              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                <input type="text" id="regOtpInput" maxlength="6" inputmode="numeric" placeholder="6-digit OTP"
-                  style="flex:1;min-width:140px;background:#080404;border:1px solid var(--border);border-radius:12px;padding:10px 14px;color:#fff;font-family:var(--font-mono);letter-spacing:0.2em;outline:none;" />
-                <button type="button" class="pill-btn-white" id="verifyOtpBtn">Verify OTP</button>
-                <button type="button" class="filter-pill" id="resendOtpBtn">Resend</button>
-              </div>
-              <div class="email-check-msg" id="otpCheckMsg" style="margin-top:8px;"></div>
-            </div>
-          </form>
-
-          <div class="received-data-panel">
-            <div class="received-header">
-              <div>
-                <div class="kicker" style="margin-bottom:4px;"><span class="red-dot"></span><span>FORMSPREE CONNECTED</span></div>
-                <h3>Recent Submissions</h3>
-              </div>
-              <button class="circle-arrow" id="refreshRegsBtn" title="Refresh list">&#8635;</button>
-            </div>
-            <p class="received-hint">Sent directly to <code>formspree.io/f/xeaknkdb</code> (and cached locally below).</p>
-            <div class="registrations-list" id="registrationsList">
-              <p class="muted-empty">No submissions yet in this browser. Submit the form to test.</p>
+              <label for="regPhone">Mobile Number</label>
+              <input type="tel" id="regPhone" name="phone" placeholder="+20 1012345678" required autocomplete="tel" />
+              <div class="email-check-msg" id="phoneCheckMsg"></div>
             </div>
           </div>
-        </div>
+
+          <div class="form-row-2">
+            <div class="form-row">
+              <label for="regCity">City</label>
+              <select id="regCity" name="city">
+                <option value="Cairo">Cairo (Egypt)</option>
+                <option value="Antalya">Antalya (Turkey)</option>
+                <option value="Ankara">Ankara (Turkey)</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="regHandle">Instagram (optional)</label>
+              <input type="text" id="regHandle" name="handle" placeholder="@handle" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="regNotes">Message / Favorite Set (optional)</label>
+            <textarea id="regNotes" name="message" rows="3" placeholder="Any note for the Clone Society door list..."></textarea>
+          </div>
+
+          <button type="submit" class="pill-btn-white" id="regSubmitBtn">Register Clone Pass</button>
+          <div class="form-status-box" id="regStatusBox" hidden></div>
+
+          <div class="otp-box" id="otpVerifyBox" hidden>
+            <div class="kicker" style="margin-bottom:6px;"><span class="red-dot"></span><span>OTP VERIFICATION</span></div>
+            <p id="otpHintText" style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;"></p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <input type="text" id="regOtpInput" maxlength="6" inputmode="numeric" placeholder="6-digit OTP"
+                style="flex:1;min-width:140px;background:#080404;border:1px solid var(--border);border-radius:12px;padding:10px 14px;color:#fff;font-family:var(--font-mono);letter-spacing:0.2em;outline:none;" />
+              <button type="button" class="pill-btn-white" id="verifyOtpBtn">Verify OTP</button>
+              <button type="button" class="filter-pill" id="resendOtpBtn">Resend</button>
+            </div>
+            <div class="email-check-msg" id="otpCheckMsg" style="margin-top:8px;"></div>
+          </div>
+        </form>
       </section>
     </div>
   </main>

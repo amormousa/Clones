@@ -1309,7 +1309,7 @@ button {
 }
 
 .register-form {
-  max-width: 100%;
+  max-width: 640px;
 }
 
 .form-status-box {
