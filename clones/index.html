@@ -478,6 +478,68 @@
         </div>
       </section>
     </div>
+
+    <!-- REGISTER VIEW -->
+    <div id="view-register" class="view">
+      <section class="section container page-top-pad">
+        <div class="kicker"><span class="red-dot"></span><span>CLONE PASS REGISTRATION</span></div>
+        <h1 class="section-heading">REGISTER YOUR CLONE</h1>
+        <p class="section-sub">Join the list for secret room coordinates, priority entry, and Clone ID verification.</p>
+
+        <div class="register-layout">
+          <form class="feedback-form register-form" id="registerForm" action="https://formspree.io/f/xeaknkdb" method="POST" novalidate>
+            <div class="form-row">
+              <label for="regName">Full Name / Clone Alias</label>
+              <input type="text" id="regName" name="name" placeholder="e.g. Galal / Unit 07" required minlength="2" />
+            </div>
+
+            <div class="form-row">
+              <label for="regEmail">Email Address</label>
+              <input type="email" id="regEmail" name="email" placeholder="you@example.com" required autocomplete="email" />
+              <div class="email-check-msg" id="emailCheckMsg"></div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-row">
+                <label for="regCity">City</label>
+                <select id="regCity" name="city">
+                  <option value="Cairo">Cairo (Egypt)</option>
+                  <option value="Antalya">Antalya (Turkey)</option>
+                  <option value="Ankara">Ankara (Turkey)</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="regHandle">Instagram / Phone (optional)</label>
+                <input type="text" id="regHandle" name="handle" placeholder="@handle or +20..." />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="regNotes">Message / Favorite Set (optional)</label>
+              <textarea id="regNotes" name="message" rows="3" placeholder="Any note for the Clone Society door list..."></textarea>
+            </div>
+
+            <button type="submit" class="pill-btn-white" id="regSubmitBtn">Register Clone Pass</button>
+            <div class="form-status-box" id="regStatusBox" hidden></div>
+          </form>
+
+          <div class="received-data-panel">
+            <div class="received-header">
+              <div>
+                <div class="kicker" style="margin-bottom:4px;"><span class="red-dot"></span><span>FORMSPREE CONNECTED</span></div>
+                <h3>Recent Submissions</h3>
+              </div>
+              <button class="circle-arrow" id="refreshRegsBtn" title="Refresh list">&#8635;</button>
+            </div>
+            <p class="received-hint">Sent directly to <code>formspree.io/f/xeaknkdb</code> (and cached locally below).</p>
+            <div class="registrations-list" id="registrationsList">
+              <p class="muted-empty">No submissions yet in this browser. Submit the form to test.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <!-- Footer -->

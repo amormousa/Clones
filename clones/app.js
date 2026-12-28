@@ -319,17 +319,111 @@ $('#footerInstaLink')?.addEventListener('click', (e) => {
   openFollowModal();
 });
 
-function openAccountModal() {
-  openModal(`
+const ACTIVE_MEMBER_KEY = 'clone_society_active_member';
+
+function findMember(query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+  if (q === 'clone-028') {
+    return {
+      cloneId: 'CLONE-028',
+      name: 'Unit 028 (Founding Member)',
+      email: 'unit028@clonesociety.club',
+      city: 'Cairo',
+      rsvps: ['CLONE UNIT 01 · Le Lac Du Caire (10 Dec)', 'Double Helix · CCC 17th Floor (5 Nov)']
+    };
+  }
+  const match = getLocalRegistrations().find(
+    (r) => r.cloneId.toLowerCase() === q || r.email.toLowerCase() === q
+  );
+  if (!match) return null;
+  return {
+    ...match,
+    rsvps: [`Priority List · ${match.city} Next Transmission`]
+  };
+}
+
+function renderAccountModalContent() {
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(ACTIVE_MEMBER_KEY) || 'null');
+  } catch {
+    saved = null;
+  }
+
+  if (saved) {
+    return `
+      <div class="kicker"><span class="red-dot"></span><span>CLONE PASS</span></div>
+      <h3 style="font-family:var(--font-display);font-size:2rem;margin-bottom:8px;">MEMBER ACCESS</h3>
+      <div style="padding:16px;border-radius:14px;border:1px solid var(--border-red);background:rgba(239,35,35,0.08);margin-bottom:16px;">
+        <div style="font-family:var(--font-mono);font-size:0.78rem;color:#ff8585;margin-bottom:6px;">
+          UNIT ID: ${saved.cloneId} // STATUS: ACTIVE
+        </div>
+        <div style="font-weight:700;font-size:1.05rem;margin-bottom:2px;">${saved.name}</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);">${saved.email} &middot; ${saved.city}</div>
+      </div>
+      <div style="margin-bottom:18px;">
+        <div style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.14em;color:var(--text-muted);margin-bottom:8px;">
+          PAST RSVPS &amp; ACCESS
+        </div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;font-size:0.86rem;color:#e5dede;">
+          ${(saved.rsvps || []).map((item) => `<li>&bull; ${item}</li>`).join('')}
+        </ul>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;">
+        <button class="filter-pill" id="memberSignOutBtn">Sign out</button>
+        <button class="pill-btn-white" onclick="document.getElementById('modalClose').click()">Done</button>
+      </div>
+    `;
+  }
+
+  return `
     <div class="kicker"><span class="red-dot"></span><span>CLONE PASS</span></div>
     <h3 style="font-family:var(--font-display);font-size:2rem;margin-bottom:8px;">MEMBER ACCESS</h3>
     <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:16px;">
-      Sign in with your Clone ID to view past RSVPs and priority door access.
+      Sign in with your Clone ID (e.g. <code>CLONE-028</code>) or registered email to view past RSVPs and priority door access.
     </p>
-    <div style="padding:14px;border-radius:12px;border:1px dashed rgba(239,35,35,0.4);background:rgba(239,35,35,0.06);font-family:var(--font-mono);font-size:0.8rem;">
-      UNIT ID: CLONE-028 // STATUS: ACTIVE
+    <form id="memberLoginForm" style="display:flex;gap:10px;margin-bottom:12px;">
+      <input type="text" id="memberLoginInput" required placeholder="CLONE-028 or email@domain.com"
+        style="flex:1;background:#080404;border:1px solid rgba(255,255,255,0.14);border-radius:999px;padding:10px 16px;color:#fff;outline:none;" />
+      <button type="submit" class="pill-btn-white">Sign in</button>
+    </form>
+    <div id="memberLoginErr" style="font-size:0.8rem;color:#ff8585;margin-bottom:12px;" hidden></div>
+    <div style="font-size:0.8rem;color:var(--text-muted);">
+      No Clone ID yet? <button type="button" id="goRegisterFromModal" style="color:#ff8585;text-decoration:underline;">Register for a Clone Pass</button>
     </div>
-  `);
+  `;
+}
+
+function bindAccountModalEvents() {
+  $('#memberLoginForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = $('#memberLoginInput').value;
+    const member = findMember(val);
+    if (!member) {
+      const err = $('#memberLoginErr');
+      err.hidden = false;
+      err.textContent = 'Clone ID or email not found. Try CLONE-028 or register first.';
+      return;
+    }
+    localStorage.setItem(ACTIVE_MEMBER_KEY, JSON.stringify(member));
+    openAccountModal();
+  });
+
+  $('#memberSignOutBtn')?.addEventListener('click', () => {
+    localStorage.removeItem(ACTIVE_MEMBER_KEY);
+    openAccountModal();
+  });
+
+  $('#goRegisterFromModal')?.addEventListener('click', () => {
+    closeModal();
+    switchView('register');
+  });
+}
+
+function openAccountModal() {
+  openModal(renderAccountModalContent());
+  bindAccountModalEvents();
 }
 
 $('#accountBtn')?.addEventListener('click', openAccountModal);
