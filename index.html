@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLONE SOCIETY — One Room. Infinite Clones.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Road+Rage&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Background Neon Watermark -->
+  <div class="bg-watermark" aria-hidden="true">
+    <svg viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg" class="watermark-svg">
+      <!-- Twin Clone Visor / Double-A Mirror Emblem -->
+      <path d="M180 480 L285 160 L375 480 M218 370 L340 370" stroke="#ff1e1e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M425 480 L530 160 L620 480 M463 370 L585 370" stroke="#ff1e1e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="400" cy="465" r="46" stroke="#ff1e1e" stroke-width="12" />
+      <path d="M235 555 C300 660, 500 660, 565 555" stroke="#ff1e1e" stroke-width="14" stroke-linecap="round" />
+    </svg>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand-logo" data-nav="home">CLONE SOCIETY</a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#home" class="nav-link active" data-nav="home">Home</a>
+        <a href="#events" class="nav-link" data-nav="events">Events</a>
+        <a href="#about" class="nav-link" data-nav="about">About</a>
+        <a href="#feedback" class="nav-link" data-nav="feedback">Feedback</a>
+        <a href="#register" class="nav-link" data-nav="register">Register</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="accountBtn" aria-label="Clone Pass Account" title="Clone Pass">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+        <button class="icon-btn" id="instaIconBtn" aria-label="Instagram" title="Instagram @clonesociety_">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+        </button>
+        <button class="pill-btn-white" id="followUsBtn">Follow us</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="appMain">
+    <!-- HOME VIEW -->
+    <div id="view-home" class="view active">
+      <!-- Hero Section -->
+      <section class="hero container">
+        <div class="hero-left">
+          <div class="kicker">
+            <span class="red-dot"></span>
+            <span>IDENTICAL SIGNALS. LONG SETS. SERIOUS FUN.</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span class="title-white">ONE ROOM.</span>
+            <span class="title-red">INFINITE CLONES.</span>
+          </h1>
+
+          <p class="hero-sub">
+            Clone Society is an underground collective throwing long-form nights —
+            one signal, infinite copies, no rush.
+          </p>
+
+          <form class="search-bar" id="heroSearchForm">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input type="text" id="heroSearchInput" placeholder="City, clone unit or venue" autocomplete="off" />
+            <button type="submit" class="pill-btn-white">Find events</button>
+          </form>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <span class="stat-num">9</span>
+              <span class="stat-label">SHOWS</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-num">3</span>
+              <span class="stat-label">CITIES</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-num">2</span>
+              <span class="stat-label">COUNTRIES</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fanned 3 Poster Cards -->
+        <div class="hero-right">
+          <div class="poster-fan">
+            <button class="fan-card fan-left" data-event-id="electric-replica" aria-label="View Electric Replica show">
+              <img src="assets/poster-2.jpg" alt="Electric Replica Poster" />
+              <div class="fan-overlay">
+                <span class="fan-city">CAIRO</span>
+                <span class="fan-date-pill">17 NOV</span>
+              </div>
+            </button>
+
+            <button class="fan-card fan-center" data-event-id="clone-egypt-10" aria-label="View Clone Society Egypt show">
+              <img src="assets/poster-1.jpg" alt="Clone Society Egypt Poster" />
+              <div class="fan-overlay">
+                <span class="fan-city">CAIRO</span>
+                <span class="fan-date-pill">10 DEC</span>
+              </div>
+            </button>
+
+            <button class="fan-card fan-right" data-event-id="double-helix-05" aria-label="View Double Helix show">
+              <img src="assets/poster-3.jpg" alt="Double Helix Poster" />
+              <div class="fan-overlay">
+                <span class="fan-city">CAIRO</span>
+                <span class="fan-date-pill">5 NOV</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Next Show Section -->
+      <section class="section container">
+        <h2 class="section-heading">NEXT SHOW</h2>
+        <div class="next-show-card">
+          <h3>The next night is coming.</h3>
+          <p>We announce every clone transmission on Instagram first.</p>
+          <button class="follow-ig-pill" id="nextShowFollowBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+            <span>Follow @clonesociety_</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Previous Shows (Archive) -->
+      <section class="section container">
+        <div class="section-header-row">
+          <div>
+            <div class="kicker">
+              <span class="red-dot"></span>
+              <span>ARCHIVE</span>
+            </div>
+            <h2 class="section-heading">PREVIOUS SHOWS</h2>
+          </div>
+          <div class="archive-controls">
+            <a href="#events" class="red-link" data-nav="events">View all &rarr;</a>
+            <button class="circle-arrow" id="archivePrev" aria-label="Previous shows">&lsaquo;</button>
+            <button class="circle-arrow" id="archiveNext" aria-label="Next shows">&rsaquo;</button>
+          </div>
+        </div>
+
+        <div class="archive-grid" id="archiveGrid">
+          <!-- Populated by app.js -->
+        </div>
+      </section>
+
+      <!-- Where We've Played (Dotted World Map) -->
+      <section class="section container">
+        <div class="section-header-row">
+          <div>
+            <div class="kicker">
+              <span class="red-dot"></span>
+              <span>WHERE WE'VE PLAYED</span>
+            </div>
+            <h2 class="section-heading">3 CITIES. 2 COUNTRIES. ONE SOUND.</h2>
+          </div>
+          <a href="#events" class="red-link" data-nav="events">All shows &rarr;</a>
+        </div>
+
+        <div class="map-card">
+          <canvas id="worldMapCanvas" width="1100" height="440" aria-label="World map showing Ankara, Antalya, and Cairo"></canvas>
+          <div class="map-labels">
+            <button class="map-label-item" data-city="Ankara" style="top: 32%; left: 64%;">
+              <span class="map-city-name">ANKARA</span>
+              <span class="map-city-meta">Turkey &middot; 1 show</span>
+            </button>
+            <button class="map-label-item" data-city="Antalya" style="top: 45%; left: 64%;">
+              <span class="map-city-name">ANTALYA</span>
+              <span class="map-city-meta">Turkey &middot; 5 shows</span>
+            </button>
+            <button class="map-label-item" data-city="Cairo" style="top: 58%; left: 64%;">
+              <span class="map-city-name">CAIRO</span>
+              <span class="map-city-meta">Egypt &middot; 3 shows</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="city-cards-grid">
+          <button class="city-card" data-city-filter="Cairo">
+            <img src="assets/poster-1.jpg" alt="Cairo" class="city-card-bg" />
+            <div class="city-card-content">
+              <div class="city-card-name">CAIRO</div>
+              <div class="city-card-country"><span class="red-dash"></span> EGYPT</div>
+              <div class="city-card-shows">3 shows</div>
+            </div>
+          </button>
+
+          <button class="city-card" data-city-filter="Antalya">
+            <img src="assets/poster-2.jpg" alt="Antalya" class="city-card-bg" />
+            <div class="city-card-content">
+              <div class="city-card-name">ANTALYA</div>
+              <div class="city-card-country"><span class="red-dash"></span> TURKEY</div>
+              <div class="city-card-shows">5 shows</div>
+            </div>
+          </button>
+
+          <button class="city-card" data-city-filter="Ankara">
+            <img src="assets/poster-3.jpg" alt="Ankara" class="city-card-bg" />
+            <div class="city-card-content">
+              <div class="city-card-name">ANKARA</div>
+              <div class="city-card-country"><span class="red-dash"></span> TURKEY</div>
+              <div class="city-card-shows">1 show</div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Live Set Video Card -->
+      <section class="section container">
+        <div class="video-card" id="videoCard">
+          <div class="video-topbar">
+            <div class="video-avatar">CS</div>
+            <div>
+              <div class="video-title">Clone Society 01 · Clone Unit A B2B Clone Unit B @Archiv, Antalya</div>
+              <div class="video-author">CLONE ARCHIVE</div>
+            </div>
+          </div>
+
+          <img src="assets/live-set.jpg" alt="Clone Society Live Set at Archiv Room" class="video-poster" />
+
+          <button class="yt-play-btn" id="playLiveSetBtn" aria-label="Play live set preview">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="white">
+              <polygon points="8,5 19,12 8,19"></polygon>
+            </svg>
+          </button>
+
+          <div class="video-bottombar">
+            <span class="video-link-icon" title="Copy set link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+            </span>
+            <span class="watch-yt-badge">Watch on <strong>YouTube</strong></span>
+          </div>
+        </div>
+        <p class="video-caption">Full set, recorded live at Archiv Room — 4 hours of mirrored frequencies.</p>
+      </section>
+
+      <!-- Calendar Section -->
+      <section class="section container">
+        <div class="kicker">
+          <span class="red-dot"></span>
+          <span>BY DATE</span>
+        </div>
+        <h2 class="section-heading">OUR NIGHTS IN THE CALENDAR</h2>
+        <p class="section-sub">Pick a date to see what's on, or what was. Nights are marked in red.</p>
+
+        <div class="calendar-card">
+          <div class="cal-sidebar">
+            <div>
+              <div class="cal-weekday" id="calSelectedWeekday">Monday</div>
+              <div class="cal-big-row">
+                <span class="cal-big-day" id="calSelectedDay">28</span>
+                <div class="cal-month-year">
+                  <div id="calSelectedMonth">December</div>
+                  <div id="calSelectedYear">2026</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cal-sidebar-footer">
+              <span class="cal-day-status" id="calDayStatus">
+                <span class="status-dot"></span> No events
+              </span>
+              <button class="cal-today-btn" id="calTodayBtn">Today</button>
+            </div>
+          </div>
+
+          <div class="cal-main">
+            <div class="cal-top-controls">
+              <div class="cal-nav-group">
+                <button class="cal-chevron" id="calPrevYear" aria-label="Previous year">&lsaquo;</button>
+                <span class="cal-control-label" id="calYearLabel">2026</span>
+                <button class="cal-chevron" id="calNextYear" aria-label="Next year">&rsaquo;</button>
+              </div>
+              <div class="cal-nav-group">
+                <button class="cal-chevron" id="calPrevMonth" aria-label="Previous month">&lsaquo;</button>
+                <span class="cal-control-label" id="calMonthLabel">December</span>
+                <button class="cal-chevron" id="calNextMonth" aria-label="Next month">&rsaquo;</button>
+              </div>
+              <div class="cal-month-count" id="calMonthCount">1 night this month</div>
+            </div>
+
+            <div class="cal-event-banner" id="calEventBanner">
+              Nothing on this day — pick a date marked in red.
+            </div>
+
+            <div class="cal-mode-row">
+              <div class="cal-mode-tabs">
+                <button class="cal-mode-tab" data-cal-mode="weekly">Weekly</button>
+                <button class="cal-mode-tab active" data-cal-mode="monthly">Monthly</button>
+              </div>
+              <div class="cal-round-arrows">
+                <button class="circle-arrow" id="calArrowPrev" aria-label="Previous">&lsaquo;</button>
+                <button class="circle-arrow" id="calArrowNext" aria-label="Next">&rsaquo;</button>
+              </div>
+            </div>
+
+            <div class="cal-weekdays-header">
+              <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+            </div>
+            <div class="cal-days-grid" id="calDaysGrid">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- EVENTS DIRECTORY VIEW -->
+    <div id="view-events" class="view">
+      <section class="section container page-top-pad">
+        <div class="kicker"><span class="red-dot"></span><span>ALL TRANSMISSIONS</span></div>
+        <h1 class="section-heading">CLONE SOCIETY EVENTS</h1>
+        <p class="section-sub">Filter by city, venue, or clone unit across all 9 nights.</p>
+
+        <div class="events-filter-bar">
+          <div class="search-bar compact">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input type="text" id="eventsFilterInput" placeholder="Search city, artist or venue..." />
+          </div>
+          <div class="city-filter-pills" id="cityFilterPills">
+            <button class="filter-pill active" data-city="all">All</button>
+            <button class="filter-pill" data-city="Cairo">Cairo</button>
+            <button class="filter-pill" data-city="Antalya">Antalya</button>
+            <button class="filter-pill" data-city="Ankara">Ankara</button>
+          </div>
+        </div>
+
+        <div class="archive-grid full-grid" id="eventsFullGrid"></div>
+      </section>
+    </div>
+
+    <!-- ABOUT VIEW -->
+    <div id="view-about" class="view">
+      <section class="section container page-top-pad">
+        <div class="kicker"><span class="red-dot"></span><span>THE MANIFESTO</span></div>
+        <h1 class="section-heading">ABOUT CLONE SOCIETY</h1>
+        <div class="about-grid">
+          <div class="about-card">
+            <h3>One Signal. Infinite Copies.</h3>
+            <p>Clone Society started with a simple obsession: long-form electronic nights where the room locks into a single, unbroken frequency. No rushed 60-minute changeover slots — just extended B2B journeys from open to close.</p>
+          </div>
+          <div class="about-card">
+            <h3>Built Across Borders</h3>
+            <p>From rooftop rooms overlooking Cairo to late-night basements in Antalya and Ankara, every Clone Society transmission mirrors the same red-lit DNA while adapting to the architecture of each city.</p>
+          </div>
+          <div class="about-card">
+            <h3>The Clone Protocol</h3>
+            <p>Respect the floor. Keep flashes off. Stay for the full arc. Whether you are Clone #001 or #999, everyone in the room moves on the same clock.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- FEEDBACK VIEW -->
+    <div id="view-feedback" class="view">
+      <section class="section container page-top-pad">
+        <div class="kicker"><span class="red-dot"></span><span>TRANSMIT BACK</span></div>
+        <h1 class="section-heading">GIVE FEEDBACK</h1>
+        <p class="section-sub">Tell us how the room felt, or nominate a city for the next clone drop.</p>
+
+        <form class="feedback-form" id="feedbackForm">
+          <div class="form-row">
+            <label for="fbCity">Which night / city?</label>
+            <select id="fbCity" name="city">
+              <option value="Cairo — Le Lac Du Caire">Cairo — Le Lac Du Caire (10 Dec)</option>
+              <option value="Cairo — Tequila Grandshow">Cairo — Tequila Grandshow (17 Nov)</option>
+              <option value="Antalya — Archiv Room">Antalya — Archiv Room (30 Oct)</option>
+              <option value="Ankara — Mirror Lab">Ankara — Mirror Lab</option>
+              <option value="General / Next City Request">General / Next City Request</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="fbEmail">Your email (optional)</label>
+            <input type="email" id="fbEmail" name="email" placeholder="you@example.com" />
+          </div>
+          <div class="form-row">
+            <label for="fbMessage">Your message</label>
+            <textarea id="fbMessage" name="message" rows="4" placeholder="Sound, lights, crowd, or where we should clone next..." required></textarea>
+          </div>
+          <button type="submit" class="pill-btn-white" id="fbSubmitBtn">Send transmission</button>
+          <div class="form-toast" id="fbToast" hidden>Transmission received. See you in the red room.</div>
+        </form>
+      </section>
+    </div>
+
+    <!-- REGISTER VIEW -->
+    <div id="view-register" class="view">
+      <section class="section container page-top-pad">
+        <div class="kicker"><span class="red-dot"></span><span>CLONE PASS REGISTRATION</span></div>
+        <h1 class="section-heading">REGISTER YOUR CLONE</h1>
+        <p class="section-sub">Join the list for secret room coordinates, priority entry, and Clone ID verification.</p>
+
+        <form class="feedback-form register-form" id="registerForm" action="https://formspree.io/f/xeaknkdb" method="POST" novalidate>
+          <div class="form-row">
+            <label for="regName">Full Name / Clone Alias</label>
+            <input type="text" id="regName" name="name" placeholder="e.g. Galal / Unit 07" required minlength="2" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-row">
+              <label for="regEmail">Email Address</label>
+              <input type="email" id="regEmail" name="email" placeholder="you@example.com" required autocomplete="email" />
+              <div class="email-check-msg" id="emailCheckMsg"></div>
+            </div>
+            <div class="form-row">
+              <label for="regPhone">Mobile Number</label>
+              <input type="tel" id="regPhone" name="phone" placeholder="+20 1012345678" required autocomplete="tel" />
+              <div class="email-check-msg" id="phoneCheckMsg"></div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-row">
+              <label for="regCity">City</label>
+              <select id="regCity" name="city">
+                <option value="Cairo">Cairo (Egypt)</option>
+                <option value="Antalya">Antalya (Turkey)</option>
+                <option value="Ankara">Ankara (Turkey)</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="regHandle">Instagram (optional)</label>
+              <input type="text" id="regHandle" name="handle" placeholder="@handle" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-row">
+              <label for="regPassword">Password</label>
+              <input type="password" id="regPassword" placeholder="Minimum 6 characters" required minlength="6" autocomplete="new-password" />
+              <div class="email-check-msg" id="passCheckMsg"></div>
+            </div>
+            <div class="form-row">
+              <label for="regConfirmPassword">Confirm Password</label>
+              <input type="password" id="regConfirmPassword" placeholder="Re-enter password" required minlength="6" autocomplete="new-password" />
+              <div class="email-check-msg" id="confirmPassCheckMsg"></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="regNotes">Message / Favorite Set (optional)</label>
+            <textarea id="regNotes" name="message" rows="3" placeholder="Any note for the Clone Society door list..."></textarea>
+          </div>
+
+          <button type="submit" class="pill-btn-white" id="regSubmitBtn">Register Clone Pass</button>
+          <div class="form-status-box" id="regStatusBox" hidden></div>
+
+          <div class="otp-box" id="otpVerifyBox" hidden>
+            <div class="kicker" style="margin-bottom:6px;"><span class="red-dot"></span><span>OTP VERIFICATION</span></div>
+            <p id="otpHintText" style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;"></p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <input type="text" id="regOtpInput" maxlength="6" inputmode="numeric" placeholder="6-digit OTP"
+                style="flex:1;min-width:140px;background:#080404;border:1px solid var(--border);border-radius:12px;padding:10px 14px;color:#fff;font-family:var(--font-mono);letter-spacing:0.2em;outline:none;" />
+              <button type="button" class="pill-btn-white" id="verifyOtpBtn">Verify OTP</button>
+              <button type="button" class="filter-pill" id="resendOtpBtn">Resend</button>
+            </div>
+            <div class="email-check-msg" id="otpCheckMsg" style="margin-top:8px;"></div>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- REGISTER VIEW -->
+    <div id="view-register" class="view">
+      <section class="section container page-top-pad">
+        <div class="kicker"><span class="red-dot"></span><span>CLONE PASS REGISTRATION</span></div>
+        <h1 class="section-heading">REGISTER YOUR CLONE</h1>
+        <p class="section-sub">Join the list for secret room coordinates, priority entry, and Clone ID verification.</p>
+
+        <form class="feedback-form register-form" id="registerForm" action="https://formspree.io/f/xeaknkdb" method="POST" novalidate>
+          <div class="form-row">
+            <label for="regName">Full Name / Clone Alias</label>
+            <input type="text" id="regName" name="name" placeholder="e.g. Galal / Unit 07" required minlength="2" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-row">
+              <label for="regEmail">Email Address</label>
+              <input type="email" id="regEmail" name="email" placeholder="you@example.com" required autocomplete="email" />
+              <div class="email-check-msg" id="emailCheckMsg"></div>
+            </div>
+            <div class="form-row">
+              <label for="regPhone">Mobile Number</label>
+              <input type="tel" id="regPhone" name="phone" placeholder="+20 1012345678" required autocomplete="tel" />
+              <div class="email-check-msg" id="phoneCheckMsg"></div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-row">
+              <label for="regCity">City</label>
+              <select id="regCity" name="city">
+                <option value="Cairo">Cairo (Egypt)</option>
+                <option value="Antalya">Antalya (Turkey)</option>
+                <option value="Ankara">Ankara (Turkey)</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="regHandle">Instagram (optional)</label>
+              <input type="text" id="regHandle" name="handle" placeholder="@handle" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-row">
+              <label for="regPassword">Password</label>
+              <input type="password" id="regPassword" placeholder="Minimum 6 characters" required minlength="6" autocomplete="new-password" />
+              <div class="email-check-msg" id="passCheckMsg"></div>
+            </div>
+            <div class="form-row">
+              <label for="regConfirmPassword">Confirm Password</label>
+              <input type="password" id="regConfirmPassword" placeholder="Re-enter password" required minlength="6" autocomplete="new-password" />
+              <div class="email-check-msg" id="confirmPassCheckMsg"></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="regNotes">Message / Favorite Set (optional)</label>
+            <textarea id="regNotes" name="message" rows="3" placeholder="Any note for the Clone Society door list..."></textarea>
+          </div>
+
+          <button type="submit" class="pill-btn-white" id="regSubmitBtn">Register Clone Pass</button>
+          <div class="form-status-box" id="regStatusBox" hidden></div>
+
+          <div class="otp-box" id="otpVerifyBox" hidden>
+            <div class="kicker" style="margin-bottom:6px;"><span class="red-dot"></span><span>OTP VERIFICATION</span></div>
+            <p id="otpHintText" style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;"></p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <input type="text" id="regOtpInput" maxlength="6" inputmode="numeric" placeholder="6-digit OTP"
+                style="flex:1;min-width:140px;background:#080404;border:1px solid var(--border);border-radius:12px;padding:10px 14px;color:#fff;font-family:var(--font-mono);letter-spacing:0.2em;outline:none;" />
+              <button type="button" class="pill-btn-white" id="verifyOtpBtn">Verify OTP</button>
+              <button type="button" class="filter-pill" id="resendOtpBtn">Resend</button>
+            </div>
+            <div class="email-check-msg" id="otpCheckMsg" style="margin-top:8px;"></div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#home" class="brand-logo" data-nav="home">CLONE SOCIETY</a>
+          <p>High-class nights. Long sets. Serious fun.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>DISCOVER</h4>
+          <a href="#events" data-nav="events">All events</a>
+          <a href="#about" data-nav="about">About</a>
+          <a href="#account" id="footerAccountLink">My account</a>
+          <a href="#feedback" data-nav="feedback">Give feedback</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>FOLLOW</h4>
+          <a href="#follow" id="footerInstaLink">Instagram</a>
+          <a href="#feedback" data-nav="feedback">Contact</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Clone Society. All rights reserved.</span>
+        <span>clonesociety.club</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cookie Banner -->
+  <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie notice">
+    <p>We use cookies to see which of our ads bring guests. No names or phone numbers are shared.</p>
+    <div class="cookie-actions">
+      <button class="cookie-btn-ghost" id="cookieDecline">No thanks</button>
+      <button class="cookie-btn-red" id="cookieAccept">OK</button>
+    </div>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
