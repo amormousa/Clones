@@ -353,11 +353,55 @@ $('#playLiveSetBtn')?.addEventListener('click', () => {
   `);
 });
 
-// Feedback Form
-$('#feedbackForm')?.addEventListener('submit', (e) => {
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xeaknkdb';
+const LOCAL_REGS_KEY = 'clone_society_registrations';
+
+// Feedback Form (AJAX to Formspree)
+$('#feedbackForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  $('#fbToast').hidden = false;
-  $('#fbMessage').value = '';
+  const btn = $('#fbSubmitBtn');
+  const toast = $('#fbToast');
+  const city = $('#fbCity').value;
+  const email = $('#fbEmail').value.trim();
+  const message = $('#fbMessage').value.trim();
+
+  if (email && !checkEmail(email).valid) {
+    toast.hidden = false;
+    toast.style.color = '#ff8585';
+    toast.textContent = checkEmail(email).message;
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+  try {
+    const res = await fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        formType: 'Feedback',
+        city,
+        email: email || 'anonymous@clonesociety.club',
+        message
+      })
+    });
+    if (!res.ok) throw new Error('Formspree error');
+    toast.hidden = false;
+    toast.style.color = '#7ee787';
+    toast.textContent = 'Transmission received via Formspree. See you in the red room.';
+    $('#fbMessage').value = '';
+    $('#fbEmail').value = '';
+  } catch {
+    toast.hidden = false;
+    toast.style.color = '#ff8585';
+    toast.textContent = 'Could not send right now. Please try again.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send transmission';
+  }
 });
 
 // Email Checker & Registration Form
@@ -451,36 +495,37 @@ function updateEmailUI() {
 
 $('#regEmail')?.addEventListener('input', updateEmailUI);
 
-async function loadRegistrations() {
+function getLocalRegistrations() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_REGS_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function loadRegistrations() {
   const listEl = $('#registrationsList');
   if (!listEl) return;
-  try {
-    const res = await fetch('/api/registrations');
-    if (!res.ok) throw new Error('Server unavailable');
-    const data = await res.json();
-    const items = data.registrations || [];
-    if (items.length === 0) {
-      listEl.innerHTML = '<p class="muted-empty">No registrations yet. Submit the form to test.</p>';
-      return;
-    }
-    listEl.innerHTML = items
-      .slice()
-      .reverse()
-      .map(
-        (r) => `
-        <div class="reg-item">
-          <div>
-            <strong>${r.name}</strong>
-            <span>${r.email} &middot; ${r.city}${r.handle ? ` &middot; ${r.handle}` : ''}</span>
-          </div>
-          <span class="reg-badge">${r.cloneId}</span>
-        </div>
-      `
-      )
-      .join('');
-  } catch {
-    listEl.innerHTML = '<p class="muted-empty">Start <code>server.py</code> to receive &amp; view submissions.</p>';
+  const items = getLocalRegistrations();
+  if (items.length === 0) {
+    listEl.innerHTML = '<p class="muted-empty">No submissions yet in this browser. Submit the form to test.</p>';
+    return;
   }
+  listEl.innerHTML = items
+    .slice()
+    .reverse()
+    .map(
+      (r) => `
+      <div class="reg-item">
+        <div>
+          <strong>${r.name}</strong>
+          <span>${r.email} &middot; ${r.city}${r.handle ? ` &middot; ${r.handle}` : ''}</span>
+        </div>
+        <span class="reg-badge">${r.cloneId}</span>
+      </div>
+    `
+    )
+    .join('');
 }
 
 $('#refreshRegsBtn')?.addEventListener('click', loadRegistrations);
@@ -488,13 +533,14 @@ $('#refreshRegsBtn')?.addEventListener('click', loadRegistrations);
 $('#registerForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const statusBox = $('#regStatusBox');
+  const submitBtn = $('#regSubmitBtn');
   const emailCheck = updateEmailUI();
 
   const name = $('#regName').value.trim();
   const email = $('#regEmail').value.trim().toLowerCase();
   const city = $('#regCity').value;
   const handle = $('#regHandle').value.trim();
-  const password = $('#regPassword').value;
+  const message = $('#regNotes').value.trim();
 
   const showStatus = (ok, text) => {
     statusBox.hidden = false;
@@ -510,30 +556,55 @@ $('#registerForm')?.addEventListener('submit', async (e) => {
     showStatus(false, emailCheck.message || 'Please enter a valid email address.');
     return;
   }
-  if (password.length < 6) {
-    showStatus(false, 'Access code must be at least 6 characters.');
+
+  const existing = getLocalRegistrations();
+  if (existing.some((r) => r.email === email)) {
+    showStatus(false, 'This email is already registered on this device.');
     return;
   }
 
+  const cloneId = `CLONE-${String(existing.length + 1).padStart(3, '0')}`;
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Sending...';
+
   try {
-    const res = await fetch('/api/register', {
+    const res = await fetch(FORMSPREE_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, city, handle, password })
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        formType: 'Clone Pass Registration',
+        cloneId,
+        name,
+        email,
+        city,
+        handle,
+        message: message || `Clone Pass registration from ${city}`
+      })
     });
-    const data = await res.json();
+
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      showStatus(false, data.error || 'Registration failed.');
+      const errMsg = data?.errors?.map((err) => err.message).join(', ') || 'Formspree submission failed.';
+      showStatus(false, errMsg);
       return;
     }
 
-    showStatus(true, `Registered! Your Clone ID is ${data.registration.cloneId}. Data saved to registrations.json.`);
+    existing.push({ cloneId, name, email, city, handle, createdAt: new Date().toISOString() });
+    localStorage.setItem(LOCAL_REGS_KEY, JSON.stringify(existing));
+
+    showStatus(true, `Registered! Your Clone ID is ${cloneId}. Sent to your Formspree inbox.`);
     $('#registerForm').reset();
     $('#regEmail').classList.remove('input-valid', 'input-invalid');
     $('#emailCheckMsg').textContent = '';
     loadRegistrations();
   } catch {
-    showStatus(false, 'Could not reach backend server. Make sure server.py is running on port 8765.');
+    showStatus(false, 'Network error while sending to Formspree. Check your internet connection.');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Register Clone Pass';
   }
 });
 
