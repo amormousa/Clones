@@ -1173,7 +1173,7 @@ function initScrollWatermark() {
   const parts = Array.from($$('.neon-part'));
   if (!watermark || parts.length === 0) return;
 
-  const thresholds = [0.12, 0.30, 0.50, 0.68];
+  const thresholds = [0.10, 0.34, 0.58, 0.80];
   let targetProgress = 0;
   let currentProgress = 0;
 
@@ -1182,8 +1182,10 @@ function initScrollWatermark() {
     targetProgress = Math.min(1, Math.max(0, window.scrollY / Math.min(maxScroll, 1200)));
 
     parts.forEach((part, idx) => {
-      const threshold = thresholds[idx] ?? 0.8;
-      part.classList.toggle('is-lit', targetProgress >= threshold);
+      const threshold = thresholds[idx] ?? 0.85;
+      const shouldLight = targetProgress >= threshold;
+      part.style.transitionDelay = shouldLight ? `${idx * 220}ms` : '0ms';
+      part.classList.toggle('is-lit', shouldLight);
     });
   }
 

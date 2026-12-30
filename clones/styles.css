@@ -97,12 +97,17 @@ body::before {
 
 .neon-part {
   color: rgba(110, 18, 18, 0.22);
+  opacity: 0.45;
   filter: drop-shadow(0 0 4px rgba(180, 15, 15, 0.15));
-  transition: color 0.45s ease, filter 0.45s ease;
+  transition:
+    color 2s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 2s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .neon-part.is-lit {
   color: #ff4747;
+  opacity: 1;
   filter:
     drop-shadow(0 0 10px rgba(255, 50, 50, 0.95))
     drop-shadow(0 0 28px rgba(255, 25, 25, 0.75))
