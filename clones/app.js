@@ -528,6 +528,20 @@ $('#playLiveSetBtn')?.addEventListener('click', () => {
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xeaknkdb';
 const LOCAL_REGS_KEY = 'clone_society_registrations';
 
+// Feedback Tags, Char Counter & Follow Button
+$$('#fbTagsRow .fb-tag').forEach((tag) => {
+  tag.addEventListener('click', () => {
+    tag.classList.toggle('active');
+  });
+});
+
+$('#fbMessage')?.addEventListener('input', (e) => {
+  const countEl = $('#fbCharCount');
+  if (countEl) countEl.textContent = `${e.target.value.length} / 500`;
+});
+
+$('#fbFollowBtn')?.addEventListener('click', openFollowModal);
+
 // Feedback Form (AJAX to Formspree)
 $('#feedbackForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -536,6 +550,7 @@ $('#feedbackForm')?.addEventListener('submit', async (e) => {
   const city = $('#fbCity').value;
   const email = $('#fbEmail').value.trim();
   const message = $('#fbMessage').value.trim();
+  const tags = Array.from($$('#fbTagsRow .fb-tag.active')).map((t) => t.dataset.tag);
 
   if (email && !checkEmail(email).valid) {
     toast.hidden = false;
@@ -556,6 +571,7 @@ $('#feedbackForm')?.addEventListener('submit', async (e) => {
       body: JSON.stringify({
         formType: 'Feedback',
         city,
+        highlights: tags.join(', ') || 'None',
         email: email || 'anonymous@clonesociety.club',
         message
       })
@@ -564,8 +580,11 @@ $('#feedbackForm')?.addEventListener('submit', async (e) => {
     toast.hidden = false;
     toast.style.color = '#7ee787';
     toast.textContent = 'Transmission received via Formspree. See you in the red room.';
+    showToast('Feedback sent to Clone Society.');
     $('#fbMessage').value = '';
     $('#fbEmail').value = '';
+    if ($('#fbCharCount')) $('#fbCharCount').textContent = '0 / 500';
+    $$('#fbTagsRow .fb-tag.active').forEach((t) => t.classList.remove('active'));
   } catch {
     toast.hidden = false;
     toast.style.color = '#ff8585';
@@ -735,6 +754,22 @@ function updatePasswordUI() {
     passMsg.textContent = 'Password must be at least 6 characters.';
   }
 
+  const fillEl = $('#passStrengthFill');
+  if (fillEl) {
+    if (!pass) {
+      fillEl.style.width = '0%';
+    } else if (pass.length < 6) {
+      fillEl.style.width = '30%';
+      fillEl.style.background = '#ff2e2e';
+    } else if (pass.length < 10) {
+      fillEl.style.width = '65%';
+      fillEl.style.background = '#f0a500';
+    } else {
+      fillEl.style.width = '100%';
+      fillEl.style.background = '#3fb950';
+    }
+  }
+
   let matchOk = passOk && confirm === pass;
   if (!confirm) {
     confirmMsg.textContent = '';
@@ -758,6 +793,33 @@ function updatePasswordUI() {
   };
 }
 
+$$('[data-toggle-pass]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = $(`#${btn.dataset.togglePass}`);
+    if (!target) return;
+    const isPass = target.type === 'password';
+    target.type = isPass ? 'text' : 'password';
+    btn.textContent = isPass ? 'Hide' : 'Show';
+  });
+});
+
+function setRegStep(stepNum) {
+  $$('#regStepsBar .reg-step').forEach((step) => {
+    const n = Number(step.dataset.step);
+    step.classList.toggle('active', n === stepNum);
+    step.classList.toggle('done', n < stepNum);
+  });
+}
+
+function updateClonePassPreview() {
+  const alias = $('#regName')?.value.trim();
+  const city = $('#regCity')?.value || 'Cairo';
+  if ($('#previewAlias')) $('#previewAlias').textContent = alias ? alias.toUpperCase() : 'UNIT // GUEST';
+  if ($('#previewCity')) $('#previewCity').textContent = city;
+}
+
+$('#regName')?.addEventListener('input', updateClonePassPreview);
+$('#regCity')?.addEventListener('change', updateClonePassPreview);
 $('#regEmail')?.addEventListener('input', updateEmailUI);
 $('#regPhone')?.addEventListener('input', updatePhoneUI);
 $('#regPassword')?.addEventListener('input', updatePasswordUI);
@@ -825,10 +887,19 @@ $('#verifyOtpBtn')?.addEventListener('click', () => {
   statusBox.hidden = false;
   statusBox.className = 'form-status-box ok';
   statusBox.textContent = `Verified & Active! Your Clone ID is ${cloneId}.`;
+  setRegStep(3);
+  if ($('#previewStatusBadge')) {
+    $('#previewStatusBadge').textContent = 'ACTIVE';
+    $('#previewStatusBadge').style.borderColor = '#3fb950';
+    $('#previewStatusBadge').style.color = '#7ee787';
+  }
+  if ($('#previewId')) $('#previewId').textContent = cloneId;
+  showToast(`Clone Pass ${cloneId} activated!`);
 
   pendingRegistration = null;
   $('#otpVerifyBox').hidden = true;
   $('#registerForm').reset();
+  if ($('#passStrengthFill')) $('#passStrengthFill').style.width = '0%';
   $('#regEmail').classList.remove('input-valid', 'input-invalid');
   $('#regPhone').classList.remove('input-valid', 'input-invalid');
   $('#emailCheckMsg').textContent = '';
@@ -898,6 +969,8 @@ $('#registerForm')?.addEventListener('submit', async (e) => {
   }
 
   // 2. Run validation AFTER sending data
+  setRegStep(2);
+  if ($('#previewId')) $('#previewId').textContent = cloneId;
   const emailCheck = updateEmailUI();
   const phoneCheck = updatePhoneUI();
   const passCheck = updatePasswordUI();
@@ -915,6 +988,7 @@ $('#registerForm')?.addEventListener('submit', async (e) => {
   }
 
   // 3. Passed email, phone & password validation -> proceed to OTP verification
+  setRegStep(3);
   showStatus(true, 'Data sent and fields validated. Complete OTP verification below.');
   showOtpStep({ cloneId, name, email, phone: phoneCheck.normalized, city, handle });
 });
