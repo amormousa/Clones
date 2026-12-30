@@ -1167,39 +1167,39 @@ function initBackgroundParticles() {
   tick();
 }
 
-// Scroll-Driven Neon Watermark Animation (Parallax + Scale + Rotate + Glow)
+// Scroll-Driven Sequential Neon Letter Lighting + Parallax
 function initScrollWatermark() {
   const watermark = $('.bg-watermark');
-  const svg = $('.watermark-svg');
-  if (!watermark || !svg) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const parts = Array.from($$('.neon-part'));
+  if (!watermark || parts.length === 0) return;
 
+  const thresholds = [0.12, 0.30, 0.50, 0.68];
   let targetProgress = 0;
   let currentProgress = 0;
 
   function updateTarget() {
-    const maxScroll = Math.max(600, document.documentElement.scrollHeight - window.innerHeight);
-    targetProgress = Math.min(1, Math.max(0, window.scrollY / Math.min(maxScroll, 1400)));
+    const maxScroll = Math.max(500, document.documentElement.scrollHeight - window.innerHeight);
+    targetProgress = Math.min(1, Math.max(0, window.scrollY / Math.min(maxScroll, 1200)));
+
+    parts.forEach((part, idx) => {
+      const threshold = thresholds[idx] ?? 0.8;
+      part.classList.toggle('is-lit', targetProgress >= threshold);
+    });
   }
 
   function animate() {
     currentProgress += (targetProgress - currentProgress) * 0.08;
-    const scale = 0.95 + currentProgress * 0.38;
-    const rotate = -6 + currentProgress * 14;
-    const translateY = (0.5 - currentProgress) * 40;
-    const opacity = 0.14 + currentProgress * 0.32;
-    const glowSize = 18 + currentProgress * 34;
-
-    watermark.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${rotate.toFixed(2)}deg)`;
-    watermark.style.opacity = opacity.toFixed(3);
-    svg.style.filter = `drop-shadow(0 0 ${glowSize.toFixed(1)}px rgba(255, 34, 34, ${(0.55 + currentProgress * 0.4).toFixed(2)}))`;
-
+    const scale = 0.94 + currentProgress * 0.24;
+    const translateY = (0.5 - currentProgress) * 32;
+    watermark.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
     requestAnimationFrame(animate);
   }
 
   window.addEventListener('scroll', updateTarget, { passive: true });
   updateTarget();
-  animate();
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    animate();
+  }
 }
 
 // Init
