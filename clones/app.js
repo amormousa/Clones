@@ -115,6 +115,7 @@ let calYear = 2026;
 let calMonth = 11; // 0-indexed (11 = December)
 let calSelectedDate = '2026-12-28';
 let calMode = 'monthly';
+let activeCityFilter = 'all';
 let activeWhenFilter = 'all';
 let activeSearchQuery = '';
 
