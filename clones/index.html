@@ -101,17 +101,24 @@
             <button type="submit" class="pill-btn-white">Find events</button>
           </form>
 
+          <div class="hero-quick-chips" aria-label="Quick city filters">
+            <button type="button" class="quick-chip" data-city-filter="Cairo">Cairo</button>
+            <button type="button" class="quick-chip" data-city-filter="Antalya">Antalya</button>
+            <button type="button" class="quick-chip" data-city-filter="Ankara">Ankara</button>
+            <button type="button" class="quick-chip chip-accent" id="heroUpcomingChip">Upcoming &rarr;</button>
+          </div>
+
           <div class="hero-stats">
             <div class="stat-item">
-              <span class="stat-num">9</span>
+              <span class="stat-num" data-count-to="9">9</span>
               <span class="stat-label">SHOWS</span>
             </div>
             <div class="stat-item">
-              <span class="stat-num">3</span>
+              <span class="stat-num" data-count-to="3">3</span>
               <span class="stat-label">CITIES</span>
             </div>
             <div class="stat-item">
-              <span class="stat-num">2</span>
+              <span class="stat-num" data-count-to="2">2</span>
               <span class="stat-label">COUNTRIES</span>
             </div>
           </div>
@@ -665,6 +672,10 @@
       <div id="modalBody"></div>
     </div>
   </div>
+
+  <!-- Back to Top & Toast -->
+  <button class="back-to-top" id="backToTopBtn" aria-label="Back to top" hidden>&uarr;</button>
+  <div class="ux-toast" id="uxToast" hidden></div>
 
   <script src="app.js"></script>
 </body>

@@ -1204,9 +1204,92 @@ function initScrollWatermark() {
   }
 }
 
+// UX Helpers: Toast, Escape to close modal, Back-to-top, Counters, Section Reveal
+let toastTimer = null;
+function showToast(message) {
+  const toast = $('#uxToast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+  }, 2600);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('#modalBackdrop') && !$('#modalBackdrop').hidden) {
+    closeModal();
+  }
+});
+
+$('#heroUpcomingChip')?.addEventListener('click', () => {
+  activeWhenFilter = 'upcoming';
+  activeCityFilter = 'all';
+  if ($('#eventsWhenSelect')) $('#eventsWhenSelect').value = 'upcoming';
+  if ($('#eventsCitySelect')) $('#eventsCitySelect').value = 'all';
+  switchView('events');
+});
+
+$('.video-link-icon')?.addEventListener('click', () => {
+  navigator.clipboard?.writeText(window.location.href).catch(() => {});
+  showToast('Live set link copied to clipboard.');
+});
+
+function initUXEnhancements() {
+  // Back to top button
+  const topBtn = $('#backToTopBtn');
+  if (topBtn) {
+    window.addEventListener(
+      'scroll',
+      () => {
+        topBtn.hidden = window.scrollY < 480;
+      },
+      { passive: true }
+    );
+    topBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  // Animated stat counters
+  $$('[data-count-to]').forEach((el) => {
+    const target = Number(el.dataset.countTo || 0);
+    let current = 0;
+    const stepTime = Math.max(40, Math.floor(500 / Math.max(1, target)));
+    const timer = setInterval(() => {
+      current++;
+      el.textContent = current;
+      if (current >= target) clearInterval(timer);
+    }, stepTime);
+  });
+
+  // Scroll reveal for home sections (excluding hero)
+  const sections = $$('#view-home > section.section');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    sections.forEach((sec, idx) => {
+      if (idx === 0) return; // keep hero immediate
+      sec.classList.add('reveal-section');
+      observer.observe(sec);
+    });
+  }
+}
+
 // Init
 initBackgroundParticles();
 initScrollWatermark();
+initUXEnhancements();
 renderArchiveCarousel();
 bindEventViewButtons(document);
 renderCalendar();
