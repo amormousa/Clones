@@ -155,7 +155,7 @@ $$('[data-nav]').forEach((el) => {
 });
 
 // Build a single show card HTML
-function createShowCardHTML(show) {
+function createShowCardHTML(show, staggerIdx = -1) {
   const footerLeft = show.upcoming
     ? `<div class="show-past-meta"><span>Entry</span><strong>${show.entryLabel || 'Fees on door'}</strong></div>`
     : `<div class="show-past-meta"><span>Past show</span><strong>${show.monthYear}</strong></div>`;
@@ -164,10 +164,18 @@ function createShowCardHTML(show) {
     ? `<button class="invite-btn" data-invite-id="${show.id}">Get invitation</button>`
     : `<button class="view-btn" data-event-id="${show.id}">View</button>`;
 
+  const upcomingTag = show.upcoming
+    ? `<span class="upcoming-pill-badge"><span class="red-dot"></span>UPCOMING</span>`
+    : '';
+
+  const staggerClass = staggerIdx >= 0 ? ' stagger-in' : '';
+  const staggerStyle = staggerIdx >= 0 ? ` style="--card-delay:${staggerIdx * 70}ms"` : '';
+
   return `
-    <article class="show-card">
+    <article class="show-card${staggerClass}"${staggerStyle}>
       <div class="show-thumb">
         <img src="${show.poster}" alt="${show.title}" loading="lazy" />
+        ${upcomingTag}
         <span class="show-time">${show.timeLabel}</span>
         <div class="show-date-badge">
           <strong>${show.dayNum}</strong>
@@ -249,15 +257,29 @@ function renderFullEvents() {
   upcomingSec.style.display = upcomingList.length > 0 ? 'block' : 'none';
   pastSec.style.display = pastList.length > 0 || upcomingList.length === 0 ? 'block' : 'none';
 
-  upcomingGrid.innerHTML = upcomingList.map(createShowCardHTML).join('');
+  upcomingGrid.innerHTML = upcomingList.map((s, idx) => createShowCardHTML(s, idx)).join('');
   bindEventViewButtons(upcomingGrid);
 
   if (filtered.length === 0) {
-    pastGrid.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;">No clone transmissions matched your filter.</p>`;
+    pastGrid.innerHTML = `
+      <div class="events-empty-card">
+        <p>No clone transmissions matched your current filters.</p>
+        <button type="button" class="pill-btn-white" id="resetEventsFiltersBtn">Reset filters</button>
+      </div>
+    `;
+    $('#resetEventsFiltersBtn')?.addEventListener('click', () => {
+      activeSearchQuery = '';
+      activeWhenFilter = 'all';
+      activeCityFilter = 'all';
+      if ($('#eventsFilterInput')) $('#eventsFilterInput').value = '';
+      if ($('#eventsWhenSelect')) $('#eventsWhenSelect').value = 'all';
+      if ($('#eventsCitySelect')) $('#eventsCitySelect').value = 'all';
+      renderFullEvents();
+    });
     return;
   }
 
-  pastGrid.innerHTML = pastList.map(createShowCardHTML).join('');
+  pastGrid.innerHTML = pastList.map((s, idx) => createShowCardHTML(s, idx)).join('');
   bindEventViewButtons(pastGrid);
 }
 
@@ -330,7 +352,17 @@ function bindEventViewButtons(root = document) {
     btn.addEventListener('click', () => showEventModal(btn.dataset.eventId));
   });
   root.querySelectorAll('[data-invite-id]').forEach((btn) => {
-    btn.addEventListener('click', () => switchView('register'));
+    btn.addEventListener('click', () => {
+      const show = SHOWS.find((s) => s.id === btn.dataset.inviteId);
+      if (show) {
+        const cityMap = { CAIRO: 'Cairo', ANTALYA: 'Antalya', ANKARA: 'Ankara' };
+        if ($('#regCity') && cityMap[show.city]) $('#regCity').value = cityMap[show.city];
+        if ($('#regNotes')) {
+          $('#regNotes').value = `Invitation request for ${show.title} (${show.dayNum} ${show.monthShort})`;
+        }
+      }
+      switchView('register');
+    });
   });
 }
 

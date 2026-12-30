@@ -178,6 +178,18 @@ body::before {
 
 .view.active {
   display: block;
+  animation: viewFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Navbar */
@@ -739,12 +751,59 @@ body::before {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform 0.25s, border-color 0.25s;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, box-shadow 0.28s;
 }
 
 .show-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px);
   border-color: var(--border-red);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(239, 35, 35, 0.14);
+}
+
+.show-card.stagger-in {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: cardStagger 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--card-delay, 0ms);
+}
+
+@keyframes cardStagger {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.upcoming-pill-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(14, 6, 6, 0.88);
+  border: 1px solid var(--border-red);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  color: #ff8585;
+}
+
+.events-empty-card {
+  grid-column: 1 / -1;
+  background: var(--bg-card);
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-lg);
+  padding: 42px 24px;
+  text-align: center;
+}
+
+.events-empty-card p {
+  color: var(--text-muted);
+  margin-bottom: 16px;
 }
 
 .show-thumb {
