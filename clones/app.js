@@ -1167,8 +1167,44 @@ function initBackgroundParticles() {
   tick();
 }
 
+// Scroll-Driven Neon Watermark Animation (Parallax + Scale + Rotate + Glow)
+function initScrollWatermark() {
+  const watermark = $('.bg-watermark');
+  const svg = $('.watermark-svg');
+  if (!watermark || !svg) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let targetProgress = 0;
+  let currentProgress = 0;
+
+  function updateTarget() {
+    const maxScroll = Math.max(600, document.documentElement.scrollHeight - window.innerHeight);
+    targetProgress = Math.min(1, Math.max(0, window.scrollY / Math.min(maxScroll, 1400)));
+  }
+
+  function animate() {
+    currentProgress += (targetProgress - currentProgress) * 0.08;
+    const scale = 0.95 + currentProgress * 0.38;
+    const rotate = -6 + currentProgress * 14;
+    const translateY = (0.5 - currentProgress) * 40;
+    const opacity = 0.14 + currentProgress * 0.32;
+    const glowSize = 18 + currentProgress * 34;
+
+    watermark.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${rotate.toFixed(2)}deg)`;
+    watermark.style.opacity = opacity.toFixed(3);
+    svg.style.filter = `drop-shadow(0 0 ${glowSize.toFixed(1)}px rgba(255, 34, 34, ${(0.55 + currentProgress * 0.4).toFixed(2)}))`;
+
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('scroll', updateTarget, { passive: true });
+  updateTarget();
+  animate();
+}
+
 // Init
 initBackgroundParticles();
+initScrollWatermark();
 renderArchiveCarousel();
 bindEventViewButtons(document);
 renderCalendar();

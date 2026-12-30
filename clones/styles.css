@@ -84,8 +84,10 @@ body::before {
   justify-content: center;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.22;
-  animation: watermarkFloat 10s ease-in-out infinite;
+  opacity: 0.14;
+  transform: scale(0.95) rotate(-6deg);
+  will-change: transform, opacity;
+  transition: opacity 0.12s linear;
 }
 
 .watermark-svg {
