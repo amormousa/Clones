@@ -337,12 +337,15 @@
     <!-- EVENTS DIRECTORY VIEW -->
     <div id="view-events" class="view">
       <section class="section container page-top-pad">
-        <div class="kicker"><span class="red-dot"></span><span>ALL TRANSMISSIONS</span></div>
-        <h1 class="section-heading">CLONE SOCIETY EVENTS</h1>
-        <p class="section-sub">Filter by city, venue, or clone unit across all 9 nights.</p>
+        <div class="kicker"><span class="red-dot"></span><span>ALL EVENTS &middot; CAIRO &middot; ANTALYA &middot; ANKARA</span></div>
+        <h1 class="events-hero-title">
+          <span class="title-white">WHAT'S</span>
+          <span class="title-muted">ON.</span>
+        </h1>
+        <p class="section-sub">Every Clone Society night, upcoming and past. Search, or filter by when and where.</p>
 
-        <div class="events-filter-bar">
-          <div class="search-bar compact">
+        <div class="events-unified-bar">
+          <div class="unified-search">
             <span class="search-icon" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8"></circle>
@@ -351,15 +354,40 @@
             </span>
             <input type="text" id="eventsFilterInput" placeholder="Search city, artist or venue..." />
           </div>
-          <div class="city-filter-pills" id="cityFilterPills">
-            <button class="filter-pill active" data-city="all">All</button>
-            <button class="filter-pill" data-city="Cairo">Cairo</button>
-            <button class="filter-pill" data-city="Antalya">Antalya</button>
-            <button class="filter-pill" data-city="Ankara">Ankara</button>
+
+          <div class="unified-select-pill">
+            <span class="pill-prefix">WHEN</span>
+            <select id="eventsWhenSelect" aria-label="Filter by time">
+              <option value="all">Any time</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="past">Past</option>
+            </select>
           </div>
+
+          <div class="unified-select-pill">
+            <span class="pill-prefix">CITY</span>
+            <select id="eventsCitySelect" aria-label="Filter by city">
+              <option value="all">All cities</option>
+              <option value="Cairo">Cairo</option>
+              <option value="Antalya">Antalya</option>
+              <option value="Ankara">Ankara</option>
+            </select>
+          </div>
+
+          <span class="unified-count" id="eventsCountLabel">7 nights</span>
         </div>
 
-        <div class="archive-grid full-grid" id="eventsFullGrid"></div>
+        <div id="upcomingSection" class="events-subsection">
+          <div class="kicker"><span class="red-dot"></span><span>COMING UP</span></div>
+          <h2 class="section-heading">UPCOMING</h2>
+          <div class="archive-grid full-grid" id="eventsUpcomingGrid"></div>
+        </div>
+
+        <div id="pastSection" class="events-subsection">
+          <div class="kicker"><span class="red-dot"></span><span>ARCHIVE</span></div>
+          <h2 class="section-heading">PAST SHOWS</h2>
+          <div class="archive-grid full-grid" id="eventsFullGrid"></div>
+        </div>
       </section>
     </div>
 

@@ -1166,7 +1166,114 @@ button {
   box-shadow: 0 0 18px rgba(239, 35, 35, 0.35);
 }
 
-/* Events Full View */
+/* Events Full View (WHAT'S ON) */
+.events-hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 5.5vw, 4.4rem);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  margin-bottom: 12px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.title-muted {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.events-unified-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: rgba(16, 8, 8, 0.85);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 8px 18px 8px 10px;
+  margin-bottom: 42px;
+  max-width: 780px;
+}
+
+.unified-search {
+  flex: 1;
+  min-width: 210px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius-pill);
+  padding: 9px 16px;
+}
+
+.unified-search input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.unified-select-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-pill);
+  padding: 8px 14px;
+}
+
+.pill-prefix {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.unified-select-pill select {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.unified-select-pill select option {
+  background: #120808;
+  color: #fff;
+}
+
+.unified-count {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-left: auto;
+  padding-left: 8px;
+}
+
+.events-subsection {
+  margin-bottom: 48px;
+}
+
+.invite-btn {
+  background: var(--red);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.8rem;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  transition: background 0.2s, transform 0.15s;
+}
+
+.invite-btn:hover {
+  background: var(--red-bright);
+  transform: translateY(-1px);
+}
+
 .events-filter-bar {
   display: flex;
   flex-wrap: wrap;
