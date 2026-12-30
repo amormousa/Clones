@@ -2,6 +2,22 @@
 
 const SHOWS = [
   {
+    id: 'club-edition-jan',
+    upcoming: true,
+    date: '2027-01-14',
+    dayNum: '14',
+    monthShort: 'JAN',
+    monthYear: 'JAN 2027',
+    timeLabel: 'Thu',
+    city: 'CAIRO',
+    country: 'EGYPT',
+    title: 'CLUB EDITION · DETAILS SOON',
+    venue: 'Venue announced soon',
+    entryLabel: 'Fees on door',
+    poster: 'assets/poster-1.jpg',
+    notes: 'Upcoming Cairo indoor club edition. Request your Clone Pass invitation for secret location drop.'
+  },
+  {
     id: 'clone-egypt-10',
     date: '2026-12-10',
     dayNum: '10',
@@ -99,7 +115,7 @@ let calYear = 2026;
 let calMonth = 11; // 0-indexed (11 = December)
 let calSelectedDate = '2026-12-28';
 let calMode = 'monthly';
-let activeCityFilter = 'all';
+let activeWhenFilter = 'all';
 let activeSearchQuery = '';
 
 // DOM helpers
@@ -139,6 +155,14 @@ $$('[data-nav]').forEach((el) => {
 
 // Build a single show card HTML
 function createShowCardHTML(show) {
+  const footerLeft = show.upcoming
+    ? `<div class="show-past-meta"><span>Entry</span><strong>${show.entryLabel || 'Fees on door'}</strong></div>`
+    : `<div class="show-past-meta"><span>Past show</span><strong>${show.monthYear}</strong></div>`;
+
+  const footerBtn = show.upcoming
+    ? `<button class="invite-btn" data-invite-id="${show.id}">Get invitation</button>`
+    : `<button class="view-btn" data-event-id="${show.id}">View</button>`;
+
   return `
     <article class="show-card">
       <div class="show-thumb">
@@ -157,11 +181,8 @@ function createShowCardHTML(show) {
         <h3 class="show-title">${show.title}</h3>
         <div class="show-venue">${show.venue}</div>
         <div class="show-footer">
-          <div class="show-past-meta">
-            <span>Past show</span>
-            <strong>${show.monthYear}</strong>
-          </div>
-          <button class="view-btn" data-event-id="${show.id}">View</button>
+          ${footerLeft}
+          ${footerBtn}
         </div>
       </div>
     </article>
@@ -171,47 +192,72 @@ function createShowCardHTML(show) {
 function renderArchiveCarousel() {
   const grid = $('#archiveGrid');
   if (!grid) return;
+  const pastShows = SHOWS.filter((s) => !s.upcoming);
   const visible = [];
   for (let i = 0; i < 4; i++) {
-    visible.push(SHOWS[(archiveOffset + i) % SHOWS.length]);
+    visible.push(pastShows[(archiveOffset + i) % pastShows.length]);
   }
   grid.innerHTML = visible.map(createShowCardHTML).join('');
   bindEventViewButtons(grid);
 }
 
 $('#archivePrev')?.addEventListener('click', () => {
-  archiveOffset = (archiveOffset - 1 + SHOWS.length) % SHOWS.length;
+  const len = SHOWS.filter((s) => !s.upcoming).length;
+  archiveOffset = (archiveOffset - 1 + len) % len;
   renderArchiveCarousel();
 });
 
 $('#archiveNext')?.addEventListener('click', () => {
-  archiveOffset = (archiveOffset + 1) % SHOWS.length;
+  const len = SHOWS.filter((s) => !s.upcoming).length;
+  archiveOffset = (archiveOffset + 1) % len;
   renderArchiveCarousel();
 });
 
-// Full Events View
+// Full Events View (Upcoming + Past Shows)
 function renderFullEvents() {
-  const grid = $('#eventsFullGrid');
-  if (!grid) return;
+  const upcomingGrid = $('#eventsUpcomingGrid');
+  const pastGrid = $('#eventsFullGrid');
+  const upcomingSec = $('#upcomingSection');
+  const pastSec = $('#pastSection');
+  const countLabel = $('#eventsCountLabel');
+  if (!pastGrid || !upcomingGrid) return;
+
   const q = activeSearchQuery.trim().toLowerCase();
   const filtered = SHOWS.filter((s) => {
     const cityOk = activeCityFilter === 'all' || s.city.toLowerCase() === activeCityFilter.toLowerCase();
+    const whenOk =
+      activeWhenFilter === 'all' ||
+      (activeWhenFilter === 'upcoming' && s.upcoming) ||
+      (activeWhenFilter === 'past' && !s.upcoming);
     const queryOk =
       !q ||
       s.city.toLowerCase().includes(q) ||
       s.country.toLowerCase().includes(q) ||
       s.title.toLowerCase().includes(q) ||
       s.venue.toLowerCase().includes(q);
-    return cityOk && queryOk;
+    return cityOk && whenOk && queryOk;
   });
 
+  const upcomingList = filtered.filter((s) => s.upcoming);
+  const pastList = filtered.filter((s) => !s.upcoming);
+
+  if (countLabel) {
+    countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'night' : 'nights'}`;
+  }
+
+  upcomingSec.style.display = upcomingList.length > 0 ? 'block' : 'none';
+  pastSec.style.display = pastList.length > 0 || upcomingList.length === 0 ? 'block' : 'none';
+
+  upcomingGrid.innerHTML = upcomingList.map(createShowCardHTML).join('');
+  bindEventViewButtons(upcomingGrid);
+
   if (filtered.length === 0) {
-    grid.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;">No clone transmissions matched "${activeSearchQuery}".</p>`;
+    pastGrid.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;">No clone transmissions matched your filter.</p>`;
     return;
   }
 
-  grid.innerHTML = filtered.map(createShowCardHTML).join('');
-  bindEventViewButtons(grid);
+  pastGrid.innerHTML = pastList.map(createShowCardHTML).join('');
+  bindEventViewButtons(pastGrid);
 }
 
 // Search & Filters
@@ -227,22 +273,21 @@ $('#eventsFilterInput')?.addEventListener('input', (e) => {
   renderFullEvents();
 });
 
-$$('#cityFilterPills .filter-pill').forEach((pill) => {
-  pill.addEventListener('click', () => {
-    $$('#cityFilterPills .filter-pill').forEach((p) => p.classList.remove('active'));
-    pill.classList.add('active');
-    activeCityFilter = pill.dataset.city;
-    renderFullEvents();
-  });
+$('#eventsWhenSelect')?.addEventListener('change', (e) => {
+  activeWhenFilter = e.target.value;
+  renderFullEvents();
+});
+
+$('#eventsCitySelect')?.addEventListener('change', (e) => {
+  activeCityFilter = e.target.value;
+  renderFullEvents();
 });
 
 $$('[data-city-filter], .map-label-item').forEach((btn) => {
   btn.addEventListener('click', () => {
     const city = btn.dataset.cityFilter || btn.dataset.city;
     activeCityFilter = city;
-    $$('#cityFilterPills .filter-pill').forEach((p) => {
-      p.classList.toggle('active', p.dataset.city.toLowerCase() === city.toLowerCase());
-    });
+    if ($('#eventsCitySelect')) $('#eventsCitySelect').value = city;
     switchView('events');
   });
 });
@@ -282,6 +327,9 @@ function showEventModal(eventId) {
 function bindEventViewButtons(root = document) {
   root.querySelectorAll('[data-event-id]').forEach((btn) => {
     btn.addEventListener('click', () => showEventModal(btn.dataset.eventId));
+  });
+  root.querySelectorAll('[data-invite-id]').forEach((btn) => {
+    btn.addEventListener('click', () => switchView('register'));
   });
 }
 
