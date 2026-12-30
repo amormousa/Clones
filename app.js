@@ -155,7 +155,7 @@ $$('[data-nav]').forEach((el) => {
 });
 
 // Build a single show card HTML
-function createShowCardHTML(show) {
+function createShowCardHTML(show, staggerIdx = -1) {
   const footerLeft = show.upcoming
     ? `<div class="show-past-meta"><span>Entry</span><strong>${show.entryLabel || 'Fees on door'}</strong></div>`
     : `<div class="show-past-meta"><span>Past show</span><strong>${show.monthYear}</strong></div>`;
@@ -164,10 +164,18 @@ function createShowCardHTML(show) {
     ? `<button class="invite-btn" data-invite-id="${show.id}">Get invitation</button>`
     : `<button class="view-btn" data-event-id="${show.id}">View</button>`;
 
+  const upcomingTag = show.upcoming
+    ? `<span class="upcoming-pill-badge"><span class="red-dot"></span>UPCOMING</span>`
+    : '';
+
+  const staggerClass = staggerIdx >= 0 ? ' stagger-in' : '';
+  const staggerStyle = staggerIdx >= 0 ? ` style="--card-delay:${staggerIdx * 70}ms"` : '';
+
   return `
-    <article class="show-card">
+    <article class="show-card${staggerClass}"${staggerStyle}>
       <div class="show-thumb">
         <img src="${show.poster}" alt="${show.title}" loading="lazy" />
+        ${upcomingTag}
         <span class="show-time">${show.timeLabel}</span>
         <div class="show-date-badge">
           <strong>${show.dayNum}</strong>
@@ -249,15 +257,29 @@ function renderFullEvents() {
   upcomingSec.style.display = upcomingList.length > 0 ? 'block' : 'none';
   pastSec.style.display = pastList.length > 0 || upcomingList.length === 0 ? 'block' : 'none';
 
-  upcomingGrid.innerHTML = upcomingList.map(createShowCardHTML).join('');
+  upcomingGrid.innerHTML = upcomingList.map((s, idx) => createShowCardHTML(s, idx)).join('');
   bindEventViewButtons(upcomingGrid);
 
   if (filtered.length === 0) {
-    pastGrid.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;">No clone transmissions matched your filter.</p>`;
+    pastGrid.innerHTML = `
+      <div class="events-empty-card">
+        <p>No clone transmissions matched your current filters.</p>
+        <button type="button" class="pill-btn-white" id="resetEventsFiltersBtn">Reset filters</button>
+      </div>
+    `;
+    $('#resetEventsFiltersBtn')?.addEventListener('click', () => {
+      activeSearchQuery = '';
+      activeWhenFilter = 'all';
+      activeCityFilter = 'all';
+      if ($('#eventsFilterInput')) $('#eventsFilterInput').value = '';
+      if ($('#eventsWhenSelect')) $('#eventsWhenSelect').value = 'all';
+      if ($('#eventsCitySelect')) $('#eventsCitySelect').value = 'all';
+      renderFullEvents();
+    });
     return;
   }
 
-  pastGrid.innerHTML = pastList.map(createShowCardHTML).join('');
+  pastGrid.innerHTML = pastList.map((s, idx) => createShowCardHTML(s, idx)).join('');
   bindEventViewButtons(pastGrid);
 }
 
@@ -330,7 +352,17 @@ function bindEventViewButtons(root = document) {
     btn.addEventListener('click', () => showEventModal(btn.dataset.eventId));
   });
   root.querySelectorAll('[data-invite-id]').forEach((btn) => {
-    btn.addEventListener('click', () => switchView('register'));
+    btn.addEventListener('click', () => {
+      const show = SHOWS.find((s) => s.id === btn.dataset.inviteId);
+      if (show) {
+        const cityMap = { CAIRO: 'Cairo', ANTALYA: 'Antalya', ANKARA: 'Ankara' };
+        if ($('#regCity') && cityMap[show.city]) $('#regCity').value = cityMap[show.city];
+        if ($('#regNotes')) {
+          $('#regNotes').value = `Invitation request for ${show.title} (${show.dayNum} ${show.monthShort})`;
+        }
+      }
+      switchView('register');
+    });
   });
 }
 
@@ -496,6 +528,20 @@ $('#playLiveSetBtn')?.addEventListener('click', () => {
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xeaknkdb';
 const LOCAL_REGS_KEY = 'clone_society_registrations';
 
+// Feedback Tags, Char Counter & Follow Button
+$$('#fbTagsRow .fb-tag').forEach((tag) => {
+  tag.addEventListener('click', () => {
+    tag.classList.toggle('active');
+  });
+});
+
+$('#fbMessage')?.addEventListener('input', (e) => {
+  const countEl = $('#fbCharCount');
+  if (countEl) countEl.textContent = `${e.target.value.length} / 500`;
+});
+
+$('#fbFollowBtn')?.addEventListener('click', openFollowModal);
+
 // Feedback Form (AJAX to Formspree)
 $('#feedbackForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -504,6 +550,7 @@ $('#feedbackForm')?.addEventListener('submit', async (e) => {
   const city = $('#fbCity').value;
   const email = $('#fbEmail').value.trim();
   const message = $('#fbMessage').value.trim();
+  const tags = Array.from($$('#fbTagsRow .fb-tag.active')).map((t) => t.dataset.tag);
 
   if (email && !checkEmail(email).valid) {
     toast.hidden = false;
@@ -524,6 +571,7 @@ $('#feedbackForm')?.addEventListener('submit', async (e) => {
       body: JSON.stringify({
         formType: 'Feedback',
         city,
+        highlights: tags.join(', ') || 'None',
         email: email || 'anonymous@clonesociety.club',
         message
       })
@@ -532,8 +580,11 @@ $('#feedbackForm')?.addEventListener('submit', async (e) => {
     toast.hidden = false;
     toast.style.color = '#7ee787';
     toast.textContent = 'Transmission received via Formspree. See you in the red room.';
+    showToast('Feedback sent to Clone Society.');
     $('#fbMessage').value = '';
     $('#fbEmail').value = '';
+    if ($('#fbCharCount')) $('#fbCharCount').textContent = '0 / 500';
+    $$('#fbTagsRow .fb-tag.active').forEach((t) => t.classList.remove('active'));
   } catch {
     toast.hidden = false;
     toast.style.color = '#ff8585';
@@ -703,6 +754,22 @@ function updatePasswordUI() {
     passMsg.textContent = 'Password must be at least 6 characters.';
   }
 
+  const fillEl = $('#passStrengthFill');
+  if (fillEl) {
+    if (!pass) {
+      fillEl.style.width = '0%';
+    } else if (pass.length < 6) {
+      fillEl.style.width = '30%';
+      fillEl.style.background = '#ff2e2e';
+    } else if (pass.length < 10) {
+      fillEl.style.width = '65%';
+      fillEl.style.background = '#f0a500';
+    } else {
+      fillEl.style.width = '100%';
+      fillEl.style.background = '#3fb950';
+    }
+  }
+
   let matchOk = passOk && confirm === pass;
   if (!confirm) {
     confirmMsg.textContent = '';
@@ -726,6 +793,33 @@ function updatePasswordUI() {
   };
 }
 
+$$('[data-toggle-pass]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = $(`#${btn.dataset.togglePass}`);
+    if (!target) return;
+    const isPass = target.type === 'password';
+    target.type = isPass ? 'text' : 'password';
+    btn.textContent = isPass ? 'Hide' : 'Show';
+  });
+});
+
+function setRegStep(stepNum) {
+  $$('#regStepsBar .reg-step').forEach((step) => {
+    const n = Number(step.dataset.step);
+    step.classList.toggle('active', n === stepNum);
+    step.classList.toggle('done', n < stepNum);
+  });
+}
+
+function updateClonePassPreview() {
+  const alias = $('#regName')?.value.trim();
+  const city = $('#regCity')?.value || 'Cairo';
+  if ($('#previewAlias')) $('#previewAlias').textContent = alias ? alias.toUpperCase() : 'UNIT // GUEST';
+  if ($('#previewCity')) $('#previewCity').textContent = city;
+}
+
+$('#regName')?.addEventListener('input', updateClonePassPreview);
+$('#regCity')?.addEventListener('change', updateClonePassPreview);
 $('#regEmail')?.addEventListener('input', updateEmailUI);
 $('#regPhone')?.addEventListener('input', updatePhoneUI);
 $('#regPassword')?.addEventListener('input', updatePasswordUI);
@@ -793,10 +887,19 @@ $('#verifyOtpBtn')?.addEventListener('click', () => {
   statusBox.hidden = false;
   statusBox.className = 'form-status-box ok';
   statusBox.textContent = `Verified & Active! Your Clone ID is ${cloneId}.`;
+  setRegStep(3);
+  if ($('#previewStatusBadge')) {
+    $('#previewStatusBadge').textContent = 'ACTIVE';
+    $('#previewStatusBadge').style.borderColor = '#3fb950';
+    $('#previewStatusBadge').style.color = '#7ee787';
+  }
+  if ($('#previewId')) $('#previewId').textContent = cloneId;
+  showToast(`Clone Pass ${cloneId} activated!`);
 
   pendingRegistration = null;
   $('#otpVerifyBox').hidden = true;
   $('#registerForm').reset();
+  if ($('#passStrengthFill')) $('#passStrengthFill').style.width = '0%';
   $('#regEmail').classList.remove('input-valid', 'input-invalid');
   $('#regPhone').classList.remove('input-valid', 'input-invalid');
   $('#emailCheckMsg').textContent = '';
@@ -866,6 +969,8 @@ $('#registerForm')?.addEventListener('submit', async (e) => {
   }
 
   // 2. Run validation AFTER sending data
+  setRegStep(2);
+  if ($('#previewId')) $('#previewId').textContent = cloneId;
   const emailCheck = updateEmailUI();
   const phoneCheck = updatePhoneUI();
   const passCheck = updatePasswordUI();
@@ -883,6 +988,7 @@ $('#registerForm')?.addEventListener('submit', async (e) => {
   }
 
   // 3. Passed email, phone & password validation -> proceed to OTP verification
+  setRegStep(3);
   showStatus(true, 'Data sent and fields validated. Complete OTP verification below.');
   showOtpStep({ cloneId, name, email, phone: phoneCheck.normalized, city, handle });
 });
@@ -1167,8 +1273,129 @@ function initBackgroundParticles() {
   tick();
 }
 
+// Scroll-Driven Sequential Neon Letter Lighting + Parallax
+function initScrollWatermark() {
+  const watermark = $('.bg-watermark');
+  const parts = Array.from($$('.neon-part'));
+  if (!watermark || parts.length === 0) return;
+
+  const thresholds = [0.10, 0.34, 0.58, 0.80];
+  let targetProgress = 0;
+  let currentProgress = 0;
+
+  function updateTarget() {
+    const maxScroll = Math.max(500, document.documentElement.scrollHeight - window.innerHeight);
+    targetProgress = Math.min(1, Math.max(0, window.scrollY / Math.min(maxScroll, 1200)));
+
+    parts.forEach((part, idx) => {
+      const threshold = thresholds[idx] ?? 0.85;
+      const shouldLight = targetProgress >= threshold;
+      part.style.transitionDelay = shouldLight ? `${idx * 220}ms` : '0ms';
+      part.classList.toggle('is-lit', shouldLight);
+    });
+  }
+
+  function animate() {
+    currentProgress += (targetProgress - currentProgress) * 0.08;
+    const scale = 0.94 + currentProgress * 0.24;
+    const translateY = (0.5 - currentProgress) * 32;
+    watermark.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('scroll', updateTarget, { passive: true });
+  updateTarget();
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    animate();
+  }
+}
+
+// UX Helpers: Toast, Escape to close modal, Back-to-top, Counters, Section Reveal
+let toastTimer = null;
+function showToast(message) {
+  const toast = $('#uxToast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+  }, 2600);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('#modalBackdrop') && !$('#modalBackdrop').hidden) {
+    closeModal();
+  }
+});
+
+$('#heroUpcomingChip')?.addEventListener('click', () => {
+  activeWhenFilter = 'upcoming';
+  activeCityFilter = 'all';
+  if ($('#eventsWhenSelect')) $('#eventsWhenSelect').value = 'upcoming';
+  if ($('#eventsCitySelect')) $('#eventsCitySelect').value = 'all';
+  switchView('events');
+});
+
+$('.video-link-icon')?.addEventListener('click', () => {
+  navigator.clipboard?.writeText(window.location.href).catch(() => {});
+  showToast('Live set link copied to clipboard.');
+});
+
+function initUXEnhancements() {
+  // Back to top button
+  const topBtn = $('#backToTopBtn');
+  if (topBtn) {
+    window.addEventListener(
+      'scroll',
+      () => {
+        topBtn.hidden = window.scrollY < 480;
+      },
+      { passive: true }
+    );
+    topBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  // Animated stat counters
+  $$('[data-count-to]').forEach((el) => {
+    const target = Number(el.dataset.countTo || 0);
+    let current = 0;
+    const stepTime = Math.max(40, Math.floor(500 / Math.max(1, target)));
+    const timer = setInterval(() => {
+      current++;
+      el.textContent = current;
+      if (current >= target) clearInterval(timer);
+    }, stepTime);
+  });
+
+  // Scroll reveal for home sections (excluding hero)
+  const sections = $$('#view-home > section.section');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    sections.forEach((sec, idx) => {
+      if (idx === 0) return; // keep hero immediate
+      sec.classList.add('reveal-section');
+      observer.observe(sec);
+    });
+  }
+}
+
 // Init
 initBackgroundParticles();
+initScrollWatermark();
+initUXEnhancements();
 renderArchiveCarousel();
 bindEventViewButtons(document);
 renderCalendar();
