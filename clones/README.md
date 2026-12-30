@@ -1,4 +1,4 @@
-﻿# Clone Society (`clonesociety.club`)
+# Clone Society (`clonesociety.club`)
 
 An underground electronic music collective & event platform built with vanilla HTML, CSS, and JavaScript.
 
