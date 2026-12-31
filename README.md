@@ -25,5 +25,5 @@ An underground electronic music collective & event platform built with vanilla H
 ```bash
 python server.py
 ```
-### addd/
+
 Then open `http://127.0.0.1:8765` in your browser (or open `index.html` directly).
