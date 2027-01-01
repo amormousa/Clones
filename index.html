@@ -736,33 +736,34 @@
           <span class="title-white">REGISTER</span>
           <span class="title-muted">CLONE PASS.</span>
         </h1>
-        <p class="section-sub">Join the list for secret room coordinates, priority entry, and Clone ID verification.</p>
+        <p class="section-sub">Request your personal Clone Pass for early room coordinates, fast-track door entry, and private transmission drops across Cairo, Antalya, and Ankara.</p>
 
         <div class="reg-steps-bar" id="regStepsBar">
-          <div class="reg-step active" data-step="1"><span>01</span> Details</div>
+          <div class="reg-step active" data-step="1"><span>01</span> Identity</div>
           <div class="reg-step-line"></div>
-          <div class="reg-step" data-step="2"><span>02</span> Validation</div>
+          <div class="reg-step" data-step="2"><span>02</span> Verification</div>
           <div class="reg-step-line"></div>
-          <div class="reg-step" data-step="3"><span>03</span> OTP Verify</div>
+          <div class="reg-step" data-step="3"><span>03</span> Pass Active</div>
         </div>
 
         <div class="register-layout">
           <form class="feedback-form register-form about-stagger" style="--card-delay: 0ms;" id="registerForm" action="https://formspree.io/f/xeaknkdb" method="POST" novalidate>
             <div class="reg-section-label">01 &middot; IDENTITY &amp; CONTACT</div>
+            <p class="reg-section-desc">Use a real email and mobile number &mdash; your Clone ID and secret venue pin are delivered here.</p>
 
             <div class="form-row">
-              <label for="regName">Full Name / Clone Alias</label>
+              <label for="regName">Full Name or Clone Alias</label>
               <input type="text" id="regName" name="name" placeholder="e.g. Galal / Unit 07" required minlength="2" />
             </div>
 
             <div class="form-row-2">
               <div class="form-row">
-                <label for="regEmail">Email Address</label>
+                <label for="regEmail">Email Address (for RSVP &amp; Drops)</label>
                 <input type="email" id="regEmail" name="email" placeholder="you@example.com" required autocomplete="email" />
                 <div class="email-check-msg" id="emailCheckMsg"></div>
               </div>
               <div class="form-row">
-                <label for="regPhone">Mobile Number</label>
+                <label for="regPhone">Mobile Number (for OTP &amp; Door Pin)</label>
                 <input type="tel" id="regPhone" name="phone" placeholder="+20 1012345678" required autocomplete="tel" />
                 <div class="email-check-msg" id="phoneCheckMsg"></div>
               </div>
@@ -770,7 +771,7 @@
 
             <div class="form-row-2">
               <div class="form-row">
-                <label for="regCity">City</label>
+                <label for="regCity">Home City / Sector</label>
                 <select id="regCity" name="city">
                   <option value="Cairo">Cairo (Egypt)</option>
                   <option value="Antalya">Antalya (Turkey)</option>
@@ -779,17 +780,18 @@
                 </select>
               </div>
               <div class="form-row">
-                <label for="regHandle">Instagram (optional)</label>
-                <input type="text" id="regHandle" name="handle" placeholder="@handle" />
+                <label for="regHandle">Instagram Handle (optional)</label>
+                <input type="text" id="regHandle" name="handle" placeholder="@clonesociety_" />
               </div>
             </div>
 
             <div class="reg-divider"></div>
-            <div class="reg-section-label">02 &middot; ACCESS SECURITY</div>
+            <div class="reg-section-label">02 &middot; PASS SECURITY</div>
+            <p class="reg-section-desc">Set a 6+ character access code to protect your Clone Pass and future RSVPs.</p>
 
             <div class="form-row-2">
               <div class="form-row">
-                <label for="regPassword">Password</label>
+                <label for="regPassword">Access Password</label>
                 <div class="pass-input-wrap">
                   <input type="password" id="regPassword" placeholder="Minimum 6 characters" required minlength="6" autocomplete="new-password" />
                   <button type="button" class="toggle-pass-btn" data-toggle-pass="regPassword" aria-label="Show password">Show</button>
@@ -811,19 +813,19 @@
             <div class="reg-section-label">03 &middot; DOOR NOTE</div>
 
             <div class="form-row">
-              <label for="regNotes">Message / Favorite Set (optional)</label>
-              <textarea id="regNotes" name="message" rows="2" placeholder="Any note for the Clone Society door list..."></textarea>
+              <label for="regNotes">Favorite Artist, Set, or Door Note (optional)</label>
+              <textarea id="regNotes" name="message" rows="2" placeholder="e.g. Coming for the extended B2B set, arriving around midnight..."></textarea>
             </div>
 
             <button type="submit" class="pill-btn-white reg-submit-full" id="regSubmitBtn">Register Clone Pass &rarr;</button>
             <div class="form-status-box" id="regStatusBox" hidden></div>
 
             <div class="otp-box" id="otpVerifyBox" hidden>
-              <div class="kicker" style="margin-bottom:6px;"><span class="red-dot"></span><span>OTP VERIFICATION</span></div>
+              <div class="kicker" style="margin-bottom:6px;"><span class="red-dot"></span><span>STEP 03 &middot; OTP VERIFICATION</span></div>
               <p id="otpHintText" style="font-size:0.84rem;color:var(--text-muted);margin-bottom:12px;"></p>
               <div class="otp-input-row">
                 <input type="text" id="regOtpInput" maxlength="6" inputmode="numeric" placeholder="••••••" class="otp-code-input" />
-                <button type="button" class="pill-btn-white" id="verifyOtpBtn">Verify OTP</button>
+                <button type="button" class="pill-btn-white" id="verifyOtpBtn">Activate Pass</button>
                 <button type="button" class="filter-pill" id="resendOtpBtn">Resend</button>
               </div>
               <div class="email-check-msg" id="otpCheckMsg" style="margin-top:8px;"></div>
@@ -868,12 +870,13 @@
             </aside>
 
             <div class="reg-perks-card">
-              <div class="reg-section-label" style="margin-bottom:12px;">PASS PRIVILEGES</div>
+              <div class="reg-section-label" style="margin-bottom:12px;">WHY REGISTER A CLONE PASS?</div>
               <ul class="reg-perks-list">
-                <li><span class="perk-dot"></span><span>Direct SMS &amp; email drop before public release</span></li>
-                <li><span class="perk-dot"></span><span>Fast-track Clone Pass entry at the door</span></li>
-                <li><span class="perk-dot"></span><span>Private access to Cairo, Antalya &amp; Ankara rooms</span></li>
+                <li><span class="perk-dot"></span><span><strong>Early Coordinates:</strong> Get the secret venue pin 24h before public announcement.</span></li>
+                <li><span class="perk-dot"></span><span><strong>Priority Door Lane:</strong> Skip the general queue with your verified Clone ID.</span></li>
+                <li><span class="perk-dot"></span><span><strong>Multi-City Access:</strong> Valid across Cairo, Antalya, and Ankara rooms.</span></li>
               </ul>
+              <p class="reg-perks-footnote">Takes under 60 seconds &middot; Zero spam &middot; Instant Clone ID</p>
             </div>
           </div>
         </div>
