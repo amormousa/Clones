@@ -316,6 +316,61 @@
 
 .register-form {
   max-width: 100%;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.reg-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  color: #ff8585;
+}
+
+.reg-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  margin: 2px 0;
+}
+
+.reg-submit-full {
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 0.94rem;
+}
+
+.otp-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.otp-code-input {
+  flex: 1;
+  min-width: 150px;
+  background: #080404;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 14px;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  text-align: center;
+  letter-spacing: 0.32em;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.otp-code-input:focus {
+  border-color: var(--red);
+}
+
+.register-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 90px;
 }
 
 .reg-steps-bar {
@@ -404,13 +459,26 @@
 }
 
 .clone-pass-preview {
-  background: linear-gradient(155deg, rgba(28, 10, 10, 0.95), rgba(10, 5, 5, 0.95));
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(36, 11, 11, 0.96), rgba(10, 5, 5, 0.98));
   border: 1px solid var(--border-red);
   border-radius: var(--radius-lg);
   padding: 24px;
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), 0 0 26px rgba(239, 35, 35, 0.12);
-  position: sticky;
-  top: 90px;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.7), 0 0 28px rgba(239, 35, 35, 0.14);
+}
+
+.pass-card-shimmer {
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 70, 70, 0.1) 50%, transparent 58%);
+  pointer-events: none;
+  animation: passShimmer 6s ease-in-out infinite;
+}
+
+@keyframes passShimmer {
+  0%, 100% { transform: translateX(-35%); }
+  50% { transform: translateX(35%); }
 }
 
 .pass-card-header {
@@ -455,6 +523,48 @@
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   font-size: 0.76rem;
   color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pass-chip-code {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: #ff8585;
+  letter-spacing: 0.1em;
+}
+
+.reg-perks-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+}
+
+.reg-perks-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.reg-perks-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.perk-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+  flex-shrink: 0;
 }
 
 .form-status-box {

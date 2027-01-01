@@ -840,12 +840,18 @@ function setRegStep(stepNum) {
 function updateClonePassPreview() {
   const alias = $('#regName')?.value.trim();
   const city = $('#regCity')?.value || 'Cairo';
+  const rawHandle = $('#regHandle')?.value.trim();
+  const formattedHandle = rawHandle
+    ? (rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`)
+    : '@guest';
   if ($('#previewAlias')) $('#previewAlias').textContent = alias ? alias.toUpperCase() : 'UNIT // GUEST';
   if ($('#previewCity')) $('#previewCity').textContent = city;
+  if ($('#previewHandle')) $('#previewHandle').textContent = formattedHandle;
 }
 
 $('#regName')?.addEventListener('input', updateClonePassPreview);
 $('#regCity')?.addEventListener('change', updateClonePassPreview);
+$('#regHandle')?.addEventListener('input', updateClonePassPreview);
 $('#regEmail')?.addEventListener('input', updateEmailUI);
 $('#regPhone')?.addEventListener('input', updatePhoneUI);
 $('#regPassword')?.addEventListener('input', updatePasswordUI);
