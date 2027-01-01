@@ -131,8 +131,34 @@ function formatDateKey(y, m, d) {
   return `${y}-${pad2(m + 1)}-${pad2(d)}`;
 }
 
+// Mobile Navigation Drawer
+const mobileMenuBtn = $('#mobileMenuBtn');
+const mobileDrawer = $('#mobileDrawer');
+
+function closeMobileMenu() {
+  if (!mobileDrawer || !mobileMenuBtn) return;
+  mobileDrawer.hidden = true;
+  mobileMenuBtn.classList.remove('is-open');
+  mobileMenuBtn.setAttribute('aria-expanded', 'false');
+}
+
+mobileMenuBtn?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const willOpen = mobileDrawer.hidden;
+  mobileDrawer.hidden = !willOpen;
+  mobileMenuBtn.classList.toggle('is-open', willOpen);
+  mobileMenuBtn.setAttribute('aria-expanded', String(willOpen));
+});
+
+document.addEventListener('click', (e) => {
+  if (mobileDrawer && !mobileDrawer.hidden && !e.target.closest('.navbar')) {
+    closeMobileMenu();
+  }
+});
+
 // Navigation between views
 function switchView(viewName) {
+  closeMobileMenu();
   $$('.view').forEach((v) => v.classList.remove('active'));
   const target = $(`#view-${viewName}`);
   if (target) target.classList.add('active');
@@ -1324,8 +1350,11 @@ function showToast(message) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && $('#modalBackdrop') && !$('#modalBackdrop').hidden) {
-    closeModal();
+  if (e.key === 'Escape') {
+    if ($('#modalBackdrop') && !$('#modalBackdrop').hidden) {
+      closeModal();
+    }
+    closeMobileMenu();
   }
 });
 
