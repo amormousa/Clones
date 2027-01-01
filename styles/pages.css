@@ -326,6 +326,22 @@
   color: #ff8585;
 }
 
+.reg-section-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: -10px;
+  line-height: 1.45;
+}
+
+.reg-perks-footnote {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
 .reg-divider {
   height: 1px;
   background: rgba(255, 255, 255, 0.07);
